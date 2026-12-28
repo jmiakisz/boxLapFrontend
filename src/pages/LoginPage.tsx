@@ -53,7 +53,7 @@ export default function LoginPage() {
                 d="M13 10V3L4 14h7v7l9-11h-7z" />
             </svg>
           </div>
-          <h1 className="text-3xl font-bold text-white tracking-tight">BoxLap</h1>
+          <h1 className="text-3xl font-bold text-white tracking-tight">LapBox</h1>
         </div>
 
         <div className="bg-gray-900 rounded-2xl border border-gray-800 p-8">

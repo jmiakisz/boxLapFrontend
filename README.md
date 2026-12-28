@@ -1,6 +1,6 @@
 # boxLapFrontend
 
-Strona lapbox.io: rekordy torów i eventy. React 19, Vite, TypeScript, Tailwind.
+Strona lapbox.io: sklep, rekordy torów i eventy. React 19, Vite, TypeScript, Tailwind.
 
 ```bash
 npm install

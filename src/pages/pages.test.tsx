@@ -6,8 +6,11 @@ import { MemoryRouter } from 'react-router-dom'
 import { beforeEach, expect, it, vi } from 'vitest'
 import client from '../api/client'
 import { useAuthStore } from '../store/authStore'
+import { useCart } from '../store/cartStore'
+import { formatPrice, parsePrice } from '../utils/money'
 import AccountPage from './AccountPage'
 import AdminPage from './AdminPage'
+import CartPage from './CartPage'
 import { PrivacyPage } from './InfoPages'
 
 vi.mock('../api/client', () => ({ default: { get: vi.fn(), post: vi.fn(), put: vi.fn(), delete: vi.fn() } }))
@@ -49,6 +52,7 @@ it('administrator zapisuje dane firmy', async () => {
   serve({ '/auth/me': { ...me, admin: true }, '/company': company })
   api.put.mockImplementation((_url, data) => Promise.resolve({ data }))
   show(<AdminPage />)
+  await userEvent.click(await screen.findByText('Dane firmy'))
   await userEvent.type(await screen.findByLabelText(/Nazwa firmy/), 'Firma Testowa')
   await userEvent.type(screen.getByLabelText(/Email kontaktowy/), 'kontakt@example.com')
   await userEvent.click(screen.getByText('Zapisz'))
@@ -69,4 +73,45 @@ it('usunięcie czasu wymaga potwierdzenia', async () => {
   expect(api.delete).not.toHaveBeenCalled()
   await userEvent.click(screen.getByText('Tak'))
   expect(api.delete).toHaveBeenCalledWith('/lap-records/l1')
+})
+
+const shop = {
+  open: true, testMode: false, courierPrice: 1500, lockerPrice: 1200, dispatchDays: 3,
+  products: [{ id: 'p1', slug: 'a', name: 'Produkt A', price: 49_900, stock: 3, features: [], images: [] }],
+}
+
+it('koszyk wysyła sumę z dostawą i komunikat serwera pokazuje klientowi', async () => {
+  useAuthStore.setState({ token: null, nickname: null, email: null })
+  useCart.setState({ items: { p1: 2, wycofany: 1 } })
+  serve({ '/shop': shop })
+  api.post.mockRejectedValue(Object.assign(new Error(), {
+    isAxiosError: true, response: { data: { message: 'Nie mamy tylu sztuk' } },
+  }))
+  show(<CartPage />)
+  await userEvent.type(await screen.findByLabelText('Kod Paczkomatu'), 'WAW01A')
+  await userEvent.type(screen.getByLabelText('Imię i nazwisko'), 'Jan Testowy')
+  await userEvent.type(screen.getByLabelText('Email'), 'jan@example.com')
+  await userEvent.type(screen.getByLabelText('Telefon'), '500600700')
+  await userEvent.click(screen.getByLabelText(/Akceptuję/))
+  await userEvent.click(screen.getByText('Zamawiam z obowiązkiem zapłaty'))
+  expect(await screen.findByText('Nie mamy tylu sztuk')).toBeTruthy()
+  expect(api.post).toHaveBeenCalledWith('/shop/orders', expect.objectContaining({
+    items: [{ productId: 'p1', quantity: 2 }], expectedTotal: 101_000, shipping: 'locker', acceptTerms: true,
+  }))
+})
+
+it('w trybie testowym klient nie może zamówić', async () => {
+  useAuthStore.setState({ token: null, nickname: null, email: null })
+  useCart.setState({ items: { p1: 1 } })
+  serve({ '/shop': { ...shop, testMode: true } })
+  show(<CartPage />)
+  expect(await screen.findByText(/w trakcie uruchamiania/)).toBeTruthy()
+  expect(screen.queryByText('Zamawiam z obowiązkiem zapłaty')).toBeNull()
+})
+
+it('kwoty', () => {
+  expect(parsePrice('1 499,9')).toBe(149_990)
+  expect(parsePrice('19.99')).toBe(1999)
+  expect(parsePrice('abc')).toBeNull()
+  expect(formatPrice(49_990)).toMatch(/499,90/)
 })

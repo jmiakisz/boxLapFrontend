@@ -138,3 +138,63 @@ export interface EventLap {
   vehicle: VehicleInfo | null
   recordedAt: string
 }
+
+// ── Sklep (kwoty brutto w groszach) ──────────────────────────────────────────
+
+export interface Product {
+  id: string
+  slug: string
+  name: string
+  tagline: string | null
+  description: string | null
+  features: string[]
+  price: number
+  stock: number
+  active: boolean
+  position: number
+  images: string[]
+}
+
+export interface Shop {
+  open: boolean
+  testMode: boolean
+  courierPrice: number | null
+  lockerPrice: number | null
+  dispatchDays: number | null
+  products: Product[]
+}
+
+export interface ShopSettings {
+  open: boolean
+  courierPrice: number | null
+  lockerPrice: number | null
+  dispatchDays: number | null
+}
+
+export type OrderStatus = 'PENDING' | 'PAID' | 'SHIPPED' | 'RETURNED' | 'EXPIRED'
+
+export interface Order {
+  id: string
+  number: string
+  status: OrderStatus
+  test: boolean
+  items: { productId: string; name: string; price: number; quantity: number }[]
+  shipping: 'courier' | 'locker'
+  shippingPrice: number
+  total: number
+  name: string
+  email: string
+  phone: string
+  street: string | null
+  postcode: string | null
+  city: string | null
+  locker: string | null
+  companyName: string | null
+  nip: string | null
+  note: string | null
+  dispatchDays: number | null
+  trackingNumber: string | null
+  paymentUrl: string | null
+  createdAt: string
+  withdrawalAt: string | null
+}

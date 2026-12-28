@@ -2,7 +2,7 @@ import { useQuery } from '@tanstack/react-query'
 import { Link } from 'react-router-dom'
 import { useState, useMemo } from 'react'
 import { getTracks } from '../api/tracks'
-import AccountMenu from '../components/AccountMenu'
+import SiteHeader from '../components/SiteHeader'
 import type { Track } from '../types'
 
 export default function TracksPage() {
@@ -36,22 +36,8 @@ export default function TracksPage() {
 
   return (
     <div className="min-h-screen bg-gray-950 text-white">
-      <header className="border-b border-gray-800 px-6 py-4 flex items-center justify-between">
-        <div className="flex items-center gap-2">
-          <div className="w-8 h-8 rounded-lg bg-red-600 flex items-center justify-center">
-            <svg className="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" />
-            </svg>
-          </div>
-          <span className="font-bold text-lg">BoxLap</span>
-        </div>
-        <div className="flex items-center gap-5">
-          <Link to="/events" className="text-sm text-gray-300 hover:text-white transition-colors">
-            Moje eventy
-          </Link>
-          <AccountMenu />
-        </div>
-      </header>
+      <title>Rekordy torów | LapBox</title>
+      <SiteHeader />
 
       <main className="max-w-5xl mx-auto px-6 py-10">
         <h1 className="text-3xl font-bold mb-2">Rekordy torów</h1>

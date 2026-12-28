@@ -11,21 +11,24 @@ import { cardClass, inputClass, primaryButton } from '../components/ui'
 import { useMe } from '../hooks/useMe'
 import { errorMessage } from '../utils/errors'
 import { formatDate, formatLapTime } from '../utils/time'
+import { Orders, Products, ShopConfig } from './AdminShop'
 import type { AdminLap, CompanyInfo } from '../types'
 
-type Tab = 'company' | 'laps' | 'tracks'
-const TABS: [Tab, string][] = [['company', 'Dane firmy'], ['laps', 'Czasy'], ['tracks', 'Tory']]
+type Tab = 'orders' | 'products' | 'shop' | 'company' | 'laps' | 'tracks'
+const TABS: [Tab, string][] = [
+  ['orders', 'Zamówienia'], ['products', 'Produkty'], ['shop', 'Sklep'], ['company', 'Dane firmy'], ['laps', 'Czasy'], ['tracks', 'Tory'],
+]
 
 export default function AdminPage() {
   const me = useMe()
-  const [tab, setTab] = useState<Tab>('company')
+  const [tab, setTab] = useState<Tab>('orders')
 
   if (!me) return <Page title="Panel admina"><p className="text-gray-400">Ładowanie…</p></Page>
   if (!me.admin) return <Page title="Panel admina"><p className="text-red-400">Tylko dla administratora.</p></Page>
 
   return (
     <Page title="Panel admina">
-      <div className="flex gap-2">
+      <div className="flex flex-wrap gap-2">
         {TABS.map(([key, label]) => (
           <button key={key} type="button" onClick={() => setTab(key)} aria-pressed={tab === key}
             className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors cursor-pointer ${
@@ -35,6 +38,9 @@ export default function AdminPage() {
           </button>
         ))}
       </div>
+      {tab === 'orders' && <Orders />}
+      {tab === 'products' && <Products />}
+      {tab === 'shop' && <ShopConfig />}
       {tab === 'company' && <Company />}
       {tab === 'laps' && <Laps />}
       {tab === 'tracks' && <Tracks />}
@@ -75,7 +81,7 @@ function CompanyForm({ initial }: { initial: CompanyInfo }) {
     <form onSubmit={submit} className={`${cardClass} space-y-4`}>
       <p className="text-sm text-gray-300">
         Te dane są publiczne. Pokazują się w <Link to="/privacy" className="underline">polityce prywatności</Link> i
-        w <Link to="/contact" className="underline">kontakcie</Link>.
+        w <Link to="/contact" className="underline">kontakcie</Link>. Sklep wymaga też adresu.
       </p>
       {FIELDS.map(({ key, label, type = 'text', required }) => (
         <label key={key} className="block text-sm text-gray-300 space-y-1.5">

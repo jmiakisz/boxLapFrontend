@@ -4,7 +4,11 @@ import LoginPage from './pages/LoginPage'
 import AccountPage from './pages/AccountPage'
 import AdminPage from './pages/AdminPage'
 import LapPage from './pages/LapPage'
-import { ContactPage, PrivacyPage } from './pages/InfoPages'
+import CartPage from './pages/CartPage'
+import HomePage from './pages/HomePage'
+import OrderPage from './pages/OrderPage'
+import ProductPage from './pages/ProductPage'
+import { ContactPage, PrivacyPage, TermsPage } from './pages/InfoPages'
 import { ForgotPasswordPage, ResetPasswordPage, VerifyEmailPage } from './pages/PasswordResetPage'
 import TracksPage from './pages/TracksPage'
 import TrackPage from './pages/TrackPage'
@@ -30,6 +34,11 @@ export default function App() {
       <BrowserRouter>
         <Routes>
           {/* Public */}
+          <Route path="/" element={<HomePage />} />
+          <Route path="/product/:slug" element={<ProductPage />} />
+          <Route path="/cart" element={<CartPage />} />
+          <Route path="/order/:number" element={<OrderPage />} />
+          <Route path="/terms" element={<TermsPage />} />
           <Route path="/login" element={<LoginPage />} />
           <Route path="/forgot" element={<ForgotPasswordPage />} />
           <Route path="/reset" element={<ResetPasswordPage />} />
@@ -49,7 +58,7 @@ export default function App() {
             <Route path="/events/:id" element={<EventDetailPage />} />
           </Route>
 
-          <Route path="*" element={<Navigate to="/tracks" replace />} />
+          <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
         <Footer />
       </BrowserRouter>
