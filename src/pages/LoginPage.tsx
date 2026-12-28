@@ -129,6 +129,13 @@ export default function LoginPage() {
               {mode === 'register' && (
                 <p className="text-xs text-gray-600 mt-1">minimum 6 znaków</p>
               )}
+              {mode === 'login' && (
+                <p className="mt-1.5 text-right">
+                  <Link to="/forgot" className="text-xs text-gray-500 hover:text-white transition-colors">
+                    Nie pamiętasz hasła?
+                  </Link>
+                </p>
+              )}
             </div>
 
             {error && (

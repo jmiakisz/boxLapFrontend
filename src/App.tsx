@@ -1,6 +1,7 @@
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import LoginPage from './pages/LoginPage'
+import { ForgotPasswordPage, ResetPasswordPage } from './pages/PasswordResetPage'
 import TracksPage from './pages/TracksPage'
 import TrackPage from './pages/TrackPage'
 import EventsPage from './pages/EventsPage'
@@ -25,6 +26,8 @@ export default function App() {
         <Routes>
           {/* Public */}
           <Route path="/login" element={<LoginPage />} />
+          <Route path="/forgot" element={<ForgotPasswordPage />} />
+          <Route path="/reset" element={<ResetPasswordPage />} />
           <Route path="/tracks" element={<TracksPage />} />
           <Route path="/tracks/:id" element={<TrackPage />} />
 
