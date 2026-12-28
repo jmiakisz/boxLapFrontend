@@ -8,8 +8,11 @@ import { tr } from '../i18n'
 
 const FEATURES: [Text, Text][] = [
   ['Liczy okrążenia sam', 'GPS wykrywa przejazd przez linię startu i mety. Jedziesz, a czasy zapisują się same.'],
-  ['Pokazuje, gdzie tracisz', 'Prędkość i przeciążenia na całym okrążeniu oraz porównanie z Twoim najlepszym czasem.'],
-  ['Łączy się z telefonem', 'Aplikacja LapBox pokazuje czasy na żywo i zapisuje historię Twoich sesji.'],
+  ['Przejazd na żywo', 'Telefon pokazuje na bieżąco czas okrążenia, prędkość, przeciążenia i różnicę do Twojego najlepszego okrążenia.'],
+  ['Porównanie okrążeń', 'Zestaw dwa swoje okrążenia albo swoje z okrążeniem innej osoby i zobacz, gdzie zyskujesz, a gdzie tracisz czas.'],
+  ['Powtórka na mapie', 'Odtwórz dwa okrążenia naraz na mapie toru i patrz, kto w którym miejscu jest szybszy.'],
+  ['Rekordy torów', 'Twój najlepszy czas trafia do rankingu toru. Rankingi możesz filtrować według pojazdu, opon i mocy.'],
+  ['Eventy ze znajomymi', 'Zaproś innych na wspólną jazdę i śledźcie wyniki na żywo, z podziałem na klasy pojazdów.'],
 ]
 
 const pillButton = 'inline-block text-sm font-semibold px-6 py-3 rounded-lg transition-colors'
@@ -38,14 +41,12 @@ export default function HomePage() {
             <Link to="/tracks" className={`${pillButton} bg-gray-800 hover:bg-gray-700`}>{tr('Rekordy torów')}</Link>
           </div>
         </div>
-        <figure>
-          <img src="/lapbox.webp" width={1100} height={886} alt={tr('Urządzenie LapBox-01')} className="w-full h-auto" />
-          <figcaption className="text-xs text-gray-400 text-center mt-3">{tr('Wizualizacja')}</figcaption>
-        </figure>
+        <img src="/lapbox-tor.webp" width={1080} height={1350} alt={tr('LapBox na baku motocykla na torze')}
+          className="w-full max-w-md mx-auto md:mr-0 h-auto rounded-2xl" />
       </section>
 
       <section className="border-y border-gray-800 bg-gray-900">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-10 grid sm:grid-cols-3 gap-8">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-10 grid sm:grid-cols-2 lg:grid-cols-3 gap-8">
           {FEATURES.map(([title, text]) => (
             <div key={title}>
               <h2 className="font-semibold mb-2">{tr(title)}</h2>
@@ -53,6 +54,22 @@ export default function HomePage() {
             </div>
           ))}
         </div>
+      </section>
+
+      <section className="max-w-6xl mx-auto px-4 sm:px-6 py-14 grid md:grid-cols-2 gap-10 items-center">
+        <div className="space-y-4">
+          <h2 className="text-2xl font-bold">{tr('Dwa motocykle, jeden tor')}</h2>
+          <p className="text-gray-300 leading-relaxed">
+            {tr('Tak wygląda powtórka w aplikacji. Dwa prawdziwe okrążenia ruszają razem, a Ty widzisz prędkość i przeciążenia obu osób w każdym miejscu toru. Tutaj na mecie dzieli je 0,7 sekundy.')}
+          </p>
+        </div>
+        <figure>
+          <video src="/porownanie.mp4" poster="/porownanie.webp" width={392} height={852} controls muted loop playsInline
+            autoPlay={!window.matchMedia('(prefers-reduced-motion: reduce)').matches}
+            aria-label={tr('Powtórka dwóch okrążeń na mapie toru w aplikacji LapBox')}
+            className="w-full max-w-72 h-auto mx-auto rounded-3xl border-4 border-gray-800" />
+          <figcaption className="text-xs text-gray-400 text-center mt-3">{tr('Zdjęcia satelitarne: Esri')}</figcaption>
+        </figure>
       </section>
 
       <section id="products" className="max-w-6xl mx-auto px-4 sm:px-6 py-14">
