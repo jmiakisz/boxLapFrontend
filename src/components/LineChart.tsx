@@ -1,3 +1,4 @@
+import { locale } from '../i18n'
 import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react'
 import { niceTicks } from '../utils/lapMath'
 
@@ -69,13 +70,13 @@ export default function LineChart({ title, unit, x, series, format, height = 220
               <line x1={M.left} x2={width - M.right} y1={py(t)} y2={py(t)}
                 stroke={zeroLine && t === 0 ? '#6a7282' : '#1e2939'} />
               <text x={M.left - 8} y={py(t) + 4} textAnchor="end" fontSize={11} fill="#99a1af">
-                {Number(t.toFixed(3)).toLocaleString('pl-PL')}
+                {Number(t.toFixed(3)).toLocaleString(locale())}
               </text>
             </g>
           ))}
           {xTicks.map((t) => (
             <text key={t} x={px((t / x[last]) * last)} y={height - 6} textAnchor="middle" fontSize={11} fill="#99a1af">
-              {t.toLocaleString('pl-PL', { maximumFractionDigits: 2 })} km
+              {t.toLocaleString(locale(), { maximumFractionDigits: 2 })} km
             </text>
           ))}
           {hover !== null && (

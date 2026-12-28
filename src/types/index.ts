@@ -139,7 +139,10 @@ export interface EventLap {
   recordedAt: string
 }
 
-// ── Sklep (kwoty brutto w groszach) ──────────────────────────────────────────
+// ── Sklep (kwoty brutto w groszach i centach) ──────────────────────────────────────────
+
+export type Currency = 'pln' | 'eur'
+export type ShippingMethod = 'locker' | 'courier' | 'eu'
 
 export interface Product {
   id: string
@@ -148,7 +151,11 @@ export interface Product {
   tagline: string | null
   description: string | null
   features: string[]
-  price: number
+  taglineEn: string | null
+  descriptionEn: string | null
+  featuresEn: string[]
+  price: number // PLN
+  priceEur: number | null
   stock: number
   active: boolean
   position: number
@@ -156,18 +163,23 @@ export interface Product {
 }
 
 export interface Shop {
+  locked: boolean // trzeba się zalogować
   open: boolean
   testMode: boolean
-  courierPrice: number | null
-  lockerPrice: number | null
+  shippingPrices: Partial<Record<Currency, Partial<Record<ShippingMethod, number>>>>
   dispatchDays: number | null
   products: Product[]
 }
 
 export interface ShopSettings {
   open: boolean
+  membersOnly: boolean
   courierPrice: number | null
   lockerPrice: number | null
+  euPrice: number | null
+  courierPriceEur: number | null
+  lockerPriceEur: number | null
+  euPriceEur: number | null
   dispatchDays: number | null
 }
 
@@ -179,7 +191,8 @@ export interface Order {
   status: OrderStatus
   test: boolean
   items: { productId: string; name: string; price: number; quantity: number }[]
-  shipping: 'courier' | 'locker'
+  shipping: ShippingMethod
+  currency: Currency
   shippingPrice: number
   total: number
   name: string
@@ -188,6 +201,7 @@ export interface Order {
   street: string | null
   postcode: string | null
   city: string | null
+  country: string | null
   locker: string | null
   companyName: string | null
   nip: string | null

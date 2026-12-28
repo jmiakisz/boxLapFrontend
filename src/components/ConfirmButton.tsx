@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { tr } from '../i18n'
 
 interface Props {
   label: string
@@ -24,10 +25,10 @@ export default function ConfirmButton({ label, question, onConfirm, disabled }: 
       <span className="text-gray-300">{question}</span>
       <button type="button" autoFocus onClick={() => { setAsking(false); onConfirm() }}
         className="text-red-400 hover:text-red-300 font-semibold cursor-pointer">
-        Tak
+        {tr('Tak')}
       </button>
       <button type="button" onClick={() => setAsking(false)} className="text-gray-400 hover:text-white cursor-pointer">
-        Nie
+        {tr('Nie')}
       </button>
     </span>
   )

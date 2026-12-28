@@ -1,4 +1,5 @@
 import type { LapSeries } from '../utils/lapMath'
+import { tr } from '../i18n'
 
 interface Props {
   laps: { name: string; color: string; series: LapSeries }[]
@@ -29,7 +30,7 @@ export default function LapMap({ laps, hover }: Props) {
   const start = at(laps[0].series, 0)
 
   return (
-    <svg viewBox={`0 0 ${W} ${H}`} className="w-full h-auto block" role="img" aria-label="Ślad przejazdu na torze">
+    <svg viewBox={`0 0 ${W} ${H}`} className="w-full h-auto block" role="img" aria-label={tr('Ślad przejazdu na torze')}>
       {laps.map((l) => (
         <polyline key={l.name} fill="none" stroke={l.color} strokeWidth={2} strokeLinejoin="round"
           points={l.series.lat.map((_, i) => { const p = at(l.series, i); return `${p.x.toFixed(1)},${p.y.toFixed(1)}` }).join(' ')} />

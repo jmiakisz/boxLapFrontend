@@ -8,6 +8,7 @@ import { useAuthStore } from '../store/authStore'
 import { errorMessage } from '../utils/errors'
 import VehicleClassFields from '../components/VehicleClassFields'
 import type { VehicleClass } from '../types'
+import { tr } from '../i18n'
 
 let classIdCounter = 0
 const newClassId = () => `class-${++classIdCounter}`
@@ -43,7 +44,7 @@ export default function EventCreatePage() {
   const mutation = useMutation({
     mutationFn: createEvent,
     onSuccess: (event) => navigate(`/events/${event.id}`),
-    onError: (err) => setError(errorMessage(err, 'Błąd zapisu eventu.')),
+    onError: (err) => setError(errorMessage(err, tr('Błąd zapisu eventu.'))),
   })
 
   const updateClass = (id: string, patch: Partial<VehicleClass>) =>
@@ -53,16 +54,16 @@ export default function EventCreatePage() {
     const n = nickInput.trim()
     if (!n) return
     setNickError(null)
-    if (n === nick) { setNickError('Nie możesz zaprosić siebie.'); return }
-    if (invitedNicks.includes(n)) { setNickError('Nick już na liście.'); return }
+    if (n === nick) { setNickError(tr('Nie możesz zaprosić siebie.')); return }
+    if (invitedNicks.includes(n)) { setNickError(tr('Nick już na liście.')); return }
     setNickChecking(true)
     try {
       const { taken } = await checkNick(n)
-      if (!taken) { setNickError(`Nick "${n}" nie istnieje.`); return }
+      if (!taken) { setNickError(tr('Nick "{nick}" nie istnieje.', { nick: n })); return }
       setInvitedNicks((prev) => [...prev, n])
       setNickInput('')
     } catch {
-      setNickError('Błąd weryfikacji nicku.')
+      setNickError(tr('Błąd weryfikacji nicku.'))
     } finally {
       setNickChecking(false)
     }
@@ -75,10 +76,10 @@ export default function EventCreatePage() {
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault()
     setError(null)
-    if (!trackId) { setError('Wybierz tor.'); return }
-    if (!startAt || !endAt) { setError('Podaj daty.'); return }
-    if (new Date(endAt) <= new Date(startAt)) { setError('Koniec musi być po początku.'); return }
-    if (classes.some((c) => !c.name.trim())) { setError('Każda klasa musi mieć nazwę.'); return }
+    if (!trackId) { setError(tr('Wybierz tor.')); return }
+    if (!startAt || !endAt) { setError(tr('Podaj daty.')); return }
+    if (new Date(endAt) <= new Date(startAt)) { setError(tr('Koniec musi być po początku.')); return }
+    if (classes.some((c) => !c.name.trim())) { setError(tr('Każda klasa musi mieć nazwę.')); return }
 
     mutation.mutate({
       name,
@@ -103,31 +104,31 @@ export default function EventCreatePage() {
     <div className="min-h-screen bg-gray-950 text-white">
       <header className="border-b border-gray-800 px-6 py-4 flex items-center gap-4">
         <Link to="/events" className="text-sm text-gray-400 hover:text-white transition-colors">
-          ← Eventy
+          {tr('← Eventy')}
         </Link>
-        <h1 className="font-bold text-lg">Nowy event</h1>
+        <h1 className="font-bold text-lg">{tr('Nowy event')}</h1>
       </header>
 
       <main className="max-w-2xl mx-auto px-6 py-8">
         <form onSubmit={handleSubmit} className="space-y-8">
           {/* Basic info */}
           <section className="space-y-4">
-            <h2 className="text-sm font-semibold text-gray-400 uppercase tracking-wider">Podstawowe</h2>
+            <h2 className="text-sm font-semibold text-gray-400 uppercase tracking-wider">{tr('Podstawowe')}</h2>
 
             <div>
-              <label className="block text-sm font-medium text-gray-300 mb-1.5">Nazwa eventu</label>
+              <label className="block text-sm font-medium text-gray-300 mb-1.5">{tr('Nazwa eventu')}</label>
               <input
                 required
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 className="w-full bg-gray-900 border border-gray-700 text-white text-sm rounded-lg px-3.5 py-2.5
                            focus:outline-none focus:ring-2 focus:ring-red-500 placeholder:text-gray-600"
-                placeholder="np. Trackday Poznań – sierpień"
+                placeholder={tr('np. Trackday Poznań – sierpień')}
               />
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-gray-300 mb-1.5">Tor</label>
+              <label className="block text-sm font-medium text-gray-300 mb-1.5">{tr('Tor')}</label>
               <select
                 required
                 value={trackId}
@@ -135,7 +136,7 @@ export default function EventCreatePage() {
                 className="w-full bg-gray-900 border border-gray-700 text-white text-sm rounded-lg px-3.5 py-2.5
                            focus:outline-none focus:ring-2 focus:ring-red-500"
               >
-                <option value="">Wybierz tor…</option>
+                <option value="">{tr('Wybierz tor…')}</option>
                 {tracks.map((t) => (
                   <option key={t.id} value={t.id}>{t.name}{t.country ? ` (${t.country})` : ''}</option>
                 ))}
@@ -155,7 +156,7 @@ export default function EventCreatePage() {
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium text-gray-300 mb-1.5">Koniec</label>
+                <label className="block text-sm font-medium text-gray-300 mb-1.5">{tr('Koniec')}</label>
                 <input
                   type="datetime-local"
                   required
@@ -171,13 +172,13 @@ export default function EventCreatePage() {
           {/* Vehicle classes */}
           <section>
             <div className="flex items-center justify-between mb-4">
-              <h2 className="text-sm font-semibold text-gray-400 uppercase tracking-wider">Klasy pojazdów</h2>
+              <h2 className="text-sm font-semibold text-gray-400 uppercase tracking-wider">{tr('Klasy pojazdów')}</h2>
               <button
                 type="button"
                 onClick={() => setClasses((prev) => [...prev, EMPTY_CLASS()])}
                 className="text-sm text-red-400 hover:text-red-300 cursor-pointer"
               >
-                + Dodaj klasę
+                {tr('+ Dodaj klasę')}
               </button>
             </div>
 
@@ -185,14 +186,14 @@ export default function EventCreatePage() {
               {classes.map((vc, idx) => (
                 <div key={vc.id} className="bg-gray-900 border border-gray-800 rounded-xl p-5 space-y-4">
                   <div className="flex items-center justify-between">
-                    <span className="text-xs text-gray-500">Klasa {idx + 1}</span>
+                    <span className="text-xs text-gray-500">{tr('Klasa')}{' '}{idx + 1}</span>
                     {classes.length > 1 && (
                       <button
                         type="button"
                         onClick={() => setClasses((prev) => prev.filter((c) => c.id !== vc.id))}
                         className="text-xs text-gray-600 hover:text-red-400 cursor-pointer"
                       >
-                        Usuń
+                        {tr('Usuń')}
                       </button>
                     )}
                   </div>
@@ -205,12 +206,12 @@ export default function EventCreatePage() {
 
           {/* Invitations */}
           <section className="space-y-4">
-            <h2 className="text-sm font-semibold text-gray-400 uppercase tracking-wider">Zaproszenia</h2>
+            <h2 className="text-sm font-semibold text-gray-400 uppercase tracking-wider">{tr('Zaproszenia')}</h2>
 
             <div className="flex gap-2">
               <input
                 type="text"
-                placeholder="Nick kierowcy…"
+                placeholder={tr('Nick kierowcy…')}
                 value={nickInput}
                 onChange={(e) => setNickInput(e.target.value)}
                 onKeyDown={handleNickKeyDown}
@@ -223,7 +224,7 @@ export default function EventCreatePage() {
                 disabled={nickChecking}
                 className="bg-gray-800 hover:bg-gray-700 disabled:opacity-50 text-white text-sm px-4 py-2.5 rounded-lg transition-colors cursor-pointer shrink-0"
               >
-                {nickChecking ? '…' : 'Dodaj'}
+                {nickChecking ? '…' : tr('Dodaj')}
               </button>
             </div>
 
@@ -252,7 +253,7 @@ export default function EventCreatePage() {
             )}
 
             {invitedNicks.length === 0 && (
-              <p className="text-xs text-gray-600">Możesz też zapraszać po utworzeniu eventu.</p>
+              <p className="text-xs text-gray-600">{tr('Możesz też zapraszać po utworzeniu eventu.')}</p>
             )}
           </section>
 
@@ -268,7 +269,7 @@ export default function EventCreatePage() {
             className="w-full bg-red-600 hover:bg-red-700 disabled:bg-red-900 text-white font-semibold
                        py-3 rounded-xl transition-colors cursor-pointer"
           >
-            {mutation.isPending ? 'Zapisywanie…' : 'Utwórz event'}
+            {mutation.isPending ? tr('Zapisywanie…') : tr('Utwórz event')}
           </button>
         </form>
       </main>

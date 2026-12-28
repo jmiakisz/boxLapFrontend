@@ -8,6 +8,7 @@ import { toLocalInput } from '../utils/time'
 import type { Event } from '../types'
 import ConfirmButton from './ConfirmButton'
 import { cardClass, inputClass, primaryButton, sectionTitle } from './ui'
+import { tr } from '../i18n'
 
 /** Zmiana danych i usunięcie eventu (organizator lub administrator). */
 export default function EventSettings({ event, onClose }: { event: Event; onClose: () => void }) {
@@ -50,17 +51,17 @@ export default function EventSettings({ event, onClose }: { event: Event; onClos
   return (
     <form onSubmit={submit} className={`${cardClass} mb-8 space-y-4`}>
       <div className="flex items-center justify-between">
-        <h2 className={sectionTitle}>Edycja eventu</h2>
+        <h2 className={sectionTitle}>{tr('Edycja eventu')}</h2>
         <button type="button" onClick={onClose} className="text-xs text-gray-400 hover:text-white cursor-pointer">
-          Anuluj
+          {tr('Anuluj')}
         </button>
       </div>
       <label className="block text-sm text-gray-300 space-y-1.5">
-        <span>Nazwa</span>
+        <span>{tr('Nazwa')}</span>
         <input required maxLength={100} value={name} onChange={(e) => setName(e.target.value)} className={inputClass} />
       </label>
       <label className="block text-sm text-gray-300 space-y-1.5">
-        <span>Tor</span>
+        <span>{tr('Tor')}</span>
         <select required value={trackId} onChange={(e) => setTrackId(e.target.value)} className={inputClass}>
           {!tracks.some((t) => t.id === trackId) && <option value={trackId}>—</option>}
           {tracks.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
@@ -73,18 +74,18 @@ export default function EventSettings({ event, onClose }: { event: Event; onClos
             className={inputClass} />
         </label>
         <label className="block text-sm text-gray-300 space-y-1.5">
-          <span>Koniec</span>
+          <span>{tr('Koniec')}</span>
           <input type="datetime-local" required value={endAt} onChange={(e) => setEndAt(e.target.value)}
             className={inputClass} />
         </label>
       </div>
-      {wrongDates && <p className="text-sm text-red-400">Koniec musi być po początku.</p>}
-      {error && <p className="text-sm text-red-400">{errorMessage(error, 'Nie udało się zapisać zmian.')}</p>}
+      {wrongDates && <p className="text-sm text-red-400">{tr('Koniec musi być po początku.')}</p>}
+      {error && <p className="text-sm text-red-400">{errorMessage(error, tr('Nie udało się zapisać zmian.'))}</p>}
       <div className="flex flex-wrap items-center justify-between gap-4">
         <button type="submit" disabled={save.isPending || wrongDates} className={primaryButton}>
-          {save.isPending ? 'Zapisywanie…' : 'Zapisz'}
+          {save.isPending ? tr('Zapisywanie…') : tr('Zapisz')}
         </button>
-        <ConfirmButton label="Usuń event" question="Usunąć event i wszystkie jego czasy?"
+        <ConfirmButton label={tr('Usuń event')} question={tr('Usunąć event i wszystkie jego czasy?')}
           disabled={remove.isPending} onConfirm={() => remove.mutate()} />
       </div>
     </form>

@@ -1,16 +1,18 @@
 import client from './client'
-import type { Order, Product, Shop, ShopSettings } from '../types'
+import type { Currency, Order, Product, ShippingMethod, Shop, ShopSettings } from '../types'
 
 export interface OrderPayload {
   items: { productId: string; quantity: number }[]
   expectedTotal: number
-  shipping: 'courier' | 'locker'
+  currency: Currency
+  shipping: ShippingMethod
   name: string
   email: string
   phone: string
   street: string
   postcode: string
   city: string
+  country: string
   locker: string
   companyName: string
   nip: string

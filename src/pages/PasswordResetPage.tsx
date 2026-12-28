@@ -4,6 +4,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { forgotPassword, resetPassword, verifyEmail } from '../api/auth'
 import { useAuthStore } from '../store/authStore'
 import { errorMessage } from '../utils/errors'
+import { tr } from '../i18n'
 
 const inputClass =
   'w-full px-3.5 py-2.5 rounded-lg bg-gray-800 border border-gray-700 text-white text-sm ' +
@@ -22,7 +23,7 @@ function Card({ title, children }: { title: string; children: ReactNode }) {
         </div>
         <p className="text-center mt-6">
           <Link to="/login" className="text-sm text-gray-500 hover:text-white transition-colors">
-            Wróć do logowania
+            {tr('Wróć do logowania')}
           </Link>
         </p>
       </div>
@@ -49,7 +50,7 @@ export function ForgotPasswordPage() {
       await forgotPassword(email)
       setSent(true)
     } catch (err) {
-      setError(errorMessage(err, 'Nie udało się wysłać linku.'))
+      setError(errorMessage(err, tr('Nie udało się wysłać linku.')))
     } finally {
       setLoading(false)
     }
@@ -57,24 +58,23 @@ export function ForgotPasswordPage() {
 
   if (sent) {
     return (
-      <Card title="Sprawdź pocztę">
+      <Card title={tr('Sprawdź pocztę')}>
         <p>
-          Jeśli istnieje konto z adresem {email}, wysłaliśmy na nie link do zmiany hasła. Link działa
-          30 minut. Nie widzisz maila? Zajrzyj do spamu.
+          {tr('Jeśli istnieje konto z adresem')}{' '}{email}{tr(', wysłaliśmy na nie link do zmiany hasła. Link działa 30 minut. Nie widzisz maila? Zajrzyj do spamu.')}
         </p>
       </Card>
     )
   }
 
   return (
-    <Card title="Nie pamiętasz hasła?">
+    <Card title={tr('Nie pamiętasz hasła?')}>
       <form onSubmit={submit} className="space-y-4">
-        <p>Podaj email konta. Wyślemy link do ustawienia nowego hasła.</p>
-        <input type="email" required autoComplete="email" aria-label="Email" placeholder="jan@example.com"
+        <p>{tr('Podaj email konta. Wyślemy link do ustawienia nowego hasła.')}</p>
+        <input type="email" required autoComplete="email" aria-label="Email" placeholder={tr('jan@example.com')}
           value={email} onChange={(e) => setEmail(e.target.value)} className={inputClass} />
         {error && <ErrorBox text={error} />}
         <button type="submit" disabled={loading} className={buttonClass}>
-          {loading ? 'Wysyłanie…' : 'Wyślij link'}
+          {loading ? tr('Wysyłanie…') : tr('Wyślij link')}
         </button>
       </form>
     </Card>
@@ -94,7 +94,7 @@ export function ResetPasswordPage() {
   const submit = async (e: FormEvent) => {
     e.preventDefault()
     if (password !== repeat) {
-      setError('Hasła nie są identyczne.')
+      setError(tr('Hasła nie są identyczne.'))
       return
     }
     setLoading(true)
@@ -104,7 +104,7 @@ export function ResetPasswordPage() {
       logout() // stary token przestał działać
       setDone(true)
     } catch (err) {
-      setError(errorMessage(err, 'Nie udało się zmienić hasła.'))
+      setError(errorMessage(err, tr('Nie udało się zmienić hasła.')))
     } finally {
       setLoading(false)
     }
@@ -112,33 +112,33 @@ export function ResetPasswordPage() {
 
   if (done) {
     return (
-      <Card title="Hasło zmienione">
-        <p>Zaloguj się nowym hasłem na stronie i w appce. Na innych urządzeniach nastąpiło wylogowanie.</p>
+      <Card title={tr('Hasło zmienione')}>
+        <p>{tr('Zaloguj się nowym hasłem na stronie i w appce. Na innych urządzeniach nastąpiło wylogowanie.')}</p>
       </Card>
     )
   }
 
   if (!token) {
     return (
-      <Card title="Niepełny link">
-        <p>Otwórz link prosto z maila albo poproś o nowy.</p>
-        <Link to="/forgot" className="text-red-400 hover:text-red-300">Wyślij nowy link</Link>
+      <Card title={tr('Niepełny link')}>
+        <p>{tr('Otwórz link prosto z maila albo poproś o nowy.')}</p>
+        <Link to="/forgot" className="text-red-400 hover:text-red-300">{tr('Wyślij nowy link')}</Link>
       </Card>
     )
   }
 
   return (
-    <Card title="Ustaw nowe hasło">
+    <Card title={tr('Ustaw nowe hasło')}>
       <form onSubmit={submit} className="space-y-4">
         <input type="password" required minLength={6} maxLength={200} autoComplete="new-password"
-          aria-label="Nowe hasło" placeholder="Nowe hasło (min. 6 znaków)"
+          aria-label={tr('Nowe hasło')} placeholder={tr('Nowe hasło (min. 6 znaków)')}
           value={password} onChange={(e) => setPassword(e.target.value)} className={inputClass} />
         <input type="password" required autoComplete="new-password"
-          aria-label="Powtórz hasło" placeholder="Powtórz hasło"
+          aria-label={tr('Powtórz hasło')} placeholder={tr('Powtórz hasło')}
           value={repeat} onChange={(e) => setRepeat(e.target.value)} className={inputClass} />
         {error && <ErrorBox text={error} />}
         <button type="submit" disabled={loading} className={buttonClass}>
-          {loading ? 'Zapisywanie…' : 'Zmień hasło'}
+          {loading ? tr('Zapisywanie…') : tr('Zmień hasło')}
         </button>
       </form>
     </Card>
@@ -154,14 +154,14 @@ export function VerifyEmailPage() {
     onSuccess: () => qc.invalidateQueries({ queryKey: ['me'] }),
   })
   if (verify.isSuccess) {
-    return <Card title="Adres potwierdzony"><p>Dziękujemy. Zaproszenia na eventy będą przychodzić na ten adres.</p></Card>
+    return <Card title={tr('Adres potwierdzony')}><p>{tr('Dziękujemy. Zaproszenia na eventy będą przychodzić na ten adres.')}</p></Card>
   }
   return (
-    <Card title="Potwierdź adres email">
-      {!token && <p>Otwórz link prosto z maila.</p>}
-      {verify.isError && <ErrorBox text={errorMessage(verify.error, 'Nie udało się potwierdzić adresu.')} />}
+    <Card title={tr('Potwierdź adres email')}>
+      {!token && <p>{tr('Otwórz link prosto z maila.')}</p>}
+      {verify.isError && <ErrorBox text={errorMessage(verify.error, tr('Nie udało się potwierdzić adresu.'))} />}
       <button type="button" disabled={!token || verify.isPending} onClick={() => verify.mutate()} className={buttonClass}>
-        Potwierdź
+        {tr('Potwierdź')}
       </button>
     </Card>
   )

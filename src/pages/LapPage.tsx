@@ -10,6 +10,7 @@ import { cardClass, sectionTitle } from '../components/ui'
 import { errorMessage } from '../utils/errors'
 import { delta, SAMPLES, toSeries } from '../utils/lapMath'
 import { formatDate, formatLapTime } from '../utils/time'
+import { tr } from '../i18n'
 
 // Para sprawdzona pod kątem daltonizmu na tle kart
 const LAP_COLOR = '#3987e5'
@@ -41,14 +42,14 @@ export default function LapPage() {
   const series = useMemo(() => lap && toSeries(lap.smoothedPoints, lap.lapDurationMs), [lap])
   const refSeries = useMemo(() => ref && toSeries(ref.smoothedPoints, ref.lapDurationMs), [ref])
 
-  const back = lap ? { to: `/tracks/${lap.trackId}`, label: track?.name ?? 'Tor' } : undefined
-  if (isLoading) return <Page title="Okrążenie"><p className="text-gray-400">Ładowanie…</p></Page>
+  const back = lap ? { to: `/tracks/${lap.trackId}`, label: track?.name ?? tr('Tor') } : undefined
+  if (isLoading) return <Page title={tr('Okrążenie')}><p className="text-gray-400">{tr('Ładowanie…')}</p></Page>
   if (!lap) {
-    return <Page title="Okrążenie"><p className="text-red-400">{errorMessage(error, 'Nie znaleziono okrążenia.')}</p></Page>
+    return <Page title={tr('Okrążenie')}><p className="text-red-400">{errorMessage(error, tr('Nie znaleziono okrążenia.'))}</p></Page>
   }
 
   const lapName = lap.driverNickname
-  const refName = ref ? (ref.driverNickname === lapName ? `${ref.driverNickname} (drugi czas)` : ref.driverNickname) : ''
+  const refName = ref ? (ref.driverNickname === lapName ? `${ref.driverNickname} ${tr('(drugi czas)')}` : ref.driverNickname) : ''
   const comparing = !!series && !!refSeries
   const diff = comparing ? delta(series, refSeries) : null
   const rows = series ? Array.from({ length: 11 }, (_, i) => (i * SAMPLES) / 10) : []
@@ -58,19 +59,19 @@ export default function LapPage() {
       <div className="flex flex-wrap items-end justify-between gap-4">
         <dl className="flex flex-wrap gap-x-8 gap-y-3 text-sm">
           {[
-            ['Pojazd', [lap.vehicle?.brand, lap.vehicle?.model].filter(Boolean).join(' ') || '—'],
-            ['Prędkość maks.', kmh(lap.maxSpeedKmh)],
-            ['Data', formatDate(lap.recordedAt)],
+            [tr('Pojazd'), [lap.vehicle?.brand, lap.vehicle?.model].filter(Boolean).join(' ') || '—'],
+            [tr('Prędkość maks.'), kmh(lap.maxSpeedKmh)],
+            [tr('Data'), formatDate(lap.recordedAt)],
           ].map(([k, v]) => (
             <div key={k}><dt className="text-xs text-gray-400">{k}</dt><dd>{v}</dd></div>
           ))}
         </dl>
         {others.length > 0 && (
           <label className="text-xs text-gray-400 space-y-1">
-            <span className="block">Porównaj z</span>
+            <span className="block">{tr('Porównaj z')}</span>
             <select value={vs ?? 'none'} onChange={(e) => setParams({ vs: e.target.value }, { replace: true })}
               className="bg-gray-900 border border-gray-700 text-white text-sm rounded-lg px-3 py-2 max-w-64">
-              <option value="none">Bez porównania</option>
+              <option value="none">{tr('Bez porównania')}</option>
               {others.map((r) => (
                 <option key={r.id} value={r.id}>{r.driverNickname} · {formatLapTime(r.lapDurationMs)}</option>
               ))}
@@ -81,7 +82,7 @@ export default function LapPage() {
       </div>
 
       {!series ? (
-        <p className="text-gray-400 text-sm">To okrążenie nie ma zapisanego śladu GPS.</p>
+        <p className="text-gray-400 text-sm">{tr('To okrążenie nie ma zapisanego śladu GPS.')}</p>
       ) : (
         <>
           {comparing && (
@@ -95,7 +96,7 @@ export default function LapPage() {
             </div>
           )}
           {vs && ref && !refSeries && (
-            <p className="text-sm text-gray-400">Wybrane do porównania okrążenie nie ma śladu GPS.</p>
+            <p className="text-sm text-gray-400">{tr('Wybrane do porównania okrążenie nie ma śladu GPS.')}</p>
           )}
           <section className={cardClass}>
             <LapMap hover={hover} laps={[
@@ -104,26 +105,26 @@ export default function LapPage() {
             ]} />
           </section>
           <section className={`${cardClass} space-y-8`}>
-            <LineChart title="Prędkość" unit="km/h" x={series.km} hover={hover} onHover={setHover} format={kmh}
+            <LineChart title={tr('Prędkość')} unit="km/h" x={series.km} hover={hover} onHover={setHover} format={kmh}
               series={[
                 { name: lapName, color: LAP_COLOR, values: series.speed },
                 ...(comparing ? [{ name: refName, color: REF_COLOR, values: refSeries.speed }] : []),
               ]} />
             {diff && (
-              <LineChart title={`Strata do: ${refName}`} unit="sekundy, poniżej zera = zysk" x={series.km}
+              <LineChart title={tr('Strata do: {name}', { name: refName })} unit={tr('sekundy, poniżej zera = zysk')} x={series.km}
                 hover={hover} onHover={setHover} format={signed} height={160} zeroLine
                 series={[{ name: lapName, color: LAP_COLOR, values: diff }]} />
             )}
           </section>
           <details className={cardClass}>
-            <summary className={`${sectionTitle} cursor-pointer`}>Dane w tabeli</summary>
+            <summary className={`${sectionTitle} cursor-pointer`}>{tr('Dane w tabeli')}</summary>
             <div className="overflow-x-auto mt-4">
               <table className="w-full text-sm text-right">
                 <thead className="text-xs text-gray-400">
                   <tr>
-                    <th className="py-2 text-left">Dystans</th>
+                    <th className="py-2 text-left">{tr('Dystans')}</th>
                     <th className="py-2">{lapName}</th>
-                    {comparing && <><th className="py-2">{refName}</th><th className="py-2">Strata</th></>}
+                    {comparing && <><th className="py-2">{refName}</th><th className="py-2">{tr('Strata')}</th></>}
                   </tr>
                 </thead>
                 <tbody>

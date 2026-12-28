@@ -1,3 +1,4 @@
+import { locale } from '../i18n'
 export function formatLapTime(ms: number): string {
   // Zaokrąglenie na początku — inaczej 59999.6 dawało "0:59.1000"
   const total = Math.round(ms)
@@ -14,5 +15,5 @@ export function toLocalInput(iso: string): string {
 }
 
 export function formatDate(iso: string | null): string {
-  return iso ? new Date(iso).toLocaleDateString('pl-PL') : '—'
+  return iso ? new Date(iso).toLocaleDateString(locale()) : '—'
 }

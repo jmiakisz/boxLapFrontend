@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import AccountMenu from './AccountMenu'
+import { tr } from '../i18n'
 
 interface Props {
   title: string
@@ -8,7 +9,7 @@ interface Props {
   children: ReactNode
 }
 
-export default function Page({ title, back = { to: '/tracks', label: 'Tory' }, children }: Props) {
+export default function Page({ title, back = { to: '/tracks', label: tr('Tory') }, children }: Props) {
   return (
     <div className="min-h-screen bg-gray-950 text-white">
       <header className="border-b border-gray-800 px-6 py-4 flex flex-wrap gap-3 items-center justify-between">

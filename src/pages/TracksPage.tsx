@@ -4,6 +4,7 @@ import { useState, useMemo } from 'react'
 import { getTracks } from '../api/tracks'
 import SiteHeader from '../components/SiteHeader'
 import type { Track } from '../types'
+import { locale, tr } from '../i18n'
 
 export default function TracksPage() {
   const { data: tracks, isLoading, isError } = useQuery({
@@ -18,7 +19,7 @@ export default function TracksPage() {
   const countries = useMemo(() => {
     if (!tracks) return []
     const set = new Set(tracks.map((t) => t.country).filter((c): c is string => !!c))
-    return [...set].sort((a, b) => a.localeCompare(b, 'pl'))
+    return [...set].sort((a, b) => a.localeCompare(b, locale()))
   }, [tracks])
 
   const filtered = useMemo(() => {
@@ -36,18 +37,18 @@ export default function TracksPage() {
 
   return (
     <div className="min-h-screen bg-gray-950 text-white">
-      <title>Rekordy torów | LapBox</title>
+      <title>{tr('Rekordy torów | LapBox')}</title>
       <SiteHeader />
 
       <main className="max-w-5xl mx-auto px-6 py-10">
-        <h1 className="text-3xl font-bold mb-2">Rekordy torów</h1>
-        <p className="text-gray-400 mb-6">Wybierz tor, żeby zobaczyć leaderboard</p>
+        <h1 className="text-3xl font-bold mb-2">{tr('Rekordy torów')}</h1>
+        <p className="text-gray-400 mb-6">{tr('Wybierz tor, żeby zobaczyć leaderboard')}</p>
 
         {/* Filters */}
         <div className="flex flex-wrap items-center gap-3 mb-8">
           <input
             type="text"
-            placeholder="Szukaj toru lub kraju…"
+            placeholder={tr('Szukaj toru lub kraju…')}
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             className="bg-gray-900 border border-gray-800 text-white text-sm rounded-lg px-3.5 py-2
@@ -60,7 +61,7 @@ export default function TracksPage() {
             className="bg-gray-900 border border-gray-800 text-white text-sm rounded-lg px-3.5 py-2
                        focus:outline-none focus:ring-2 focus:ring-red-500 cursor-pointer"
           >
-            <option value="">Wszystkie kraje</option>
+            <option value="">{tr('Wszystkie kraje')}</option>
             {countries.map((c) => (
               <option key={c} value={c}>{c}</option>
             ))}
@@ -84,7 +85,7 @@ export default function TracksPage() {
                 </svg>
               )}
             </span>
-            Nieoficjalne
+            {tr('Nieoficjalne')}
             {unofficialCount > 0 && (
               <span className="text-xs text-gray-500">({unofficialCount})</span>
             )}
@@ -97,11 +98,11 @@ export default function TracksPage() {
           )}
         </div>
 
-        {isLoading && <p className="text-gray-400">Ładowanie…</p>}
-        {isError && <p className="text-red-400">Błąd ładowania torów.</p>}
+        {isLoading && <p className="text-gray-400">{tr('Ładowanie…')}</p>}
+        {isError && <p className="text-red-400">{tr('Błąd ładowania torów.')}</p>}
 
         {!isLoading && !isError && filtered.length === 0 && (
-          <p className="text-gray-500 text-sm">Brak torów pasujących do filtrów.</p>
+          <p className="text-gray-500 text-sm">{tr('Brak torów pasujących do filtrów.')}</p>
         )}
 
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -115,9 +116,9 @@ export default function TracksPage() {
 }
 
 function trackWord(n: number): string {
-  if (n === 1) return 'tor'
+  if (n === 1) return tr('tor')
   const few = n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14)
-  return few ? 'tory' : 'torów'
+  return few ? tr('tory') : tr('torów')
 }
 
 function TrackCard({ track }: { track: Track }) {
@@ -135,11 +136,11 @@ function TrackCard({ track }: { track: Track }) {
         </div>
         {track.verified ? (
           <span className="text-xs bg-green-900 text-green-400 px-2 py-0.5 rounded-full shrink-0">
-            oficjalny
+            {tr('oficjalny')}
           </span>
         ) : (
           <span className="text-xs bg-gray-800 text-gray-500 px-2 py-0.5 rounded-full shrink-0">
-            nieoficjalny
+            {tr('nieoficjalny')}
           </span>
         )}
       </div>

@@ -1,4 +1,5 @@
 import type { VehicleClass } from '../types'
+import { tr } from '../i18n'
 
 interface Props {
   value: VehicleClass
@@ -23,7 +24,7 @@ export default function VehicleClassFields({ value: vc, onChange }: Props) {
     <>
       <input
         required
-        placeholder="Nazwa klasy (np. Moto 600cc Sport)"
+        placeholder={tr('Nazwa klasy (np. Moto 600cc Sport)')}
         value={vc.name}
         onChange={(e) => onChange({ name: e.target.value })}
         className="w-full bg-gray-800 border border-gray-700 text-white text-sm rounded-lg px-3.5 py-2.5
@@ -32,7 +33,7 @@ export default function VehicleClassFields({ value: vc, onChange }: Props) {
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div>
-          <label className="text-xs text-gray-500 mb-2 block">Typ pojazdu</label>
+          <label className="text-xs text-gray-500 mb-2 block">{tr('Typ pojazdu')}</label>
           <div className="flex gap-2">
             {['motorcycle', 'car'].map((t) => (
               <button
@@ -45,7 +46,7 @@ export default function VehicleClassFields({ value: vc, onChange }: Props) {
                     : 'bg-gray-800 text-gray-400 hover:bg-gray-700'
                 }`}
               >
-                {t === 'motorcycle' ? 'Moto' : 'Auto'}
+                {t === 'motorcycle' ? 'Moto' : tr('Auto')}
               </button>
             ))}
           </div>
@@ -53,7 +54,7 @@ export default function VehicleClassFields({ value: vc, onChange }: Props) {
 
         {vc.types.includes('motorcycle') && (
           <div>
-            <label className="text-xs text-gray-500 mb-2 block">Kategoria moto</label>
+            <label className="text-xs text-gray-500 mb-2 block">{tr('Kategoria moto')}</label>
             <div className="flex flex-wrap gap-1.5">
               {['sport', 'naked', 'supermoto', 'other'].map((c) => (
                 <button
@@ -76,7 +77,7 @@ export default function VehicleClassFields({ value: vc, onChange }: Props) {
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div>
-          <label className="text-xs text-gray-500 mb-2 block">Pojemność cc (zakres)</label>
+          <label className="text-xs text-gray-500 mb-2 block">{tr('Pojemność cc (zakres)')}</label>
           <div className="flex gap-2">
             <input
               type="number"
@@ -97,7 +98,7 @@ export default function VehicleClassFields({ value: vc, onChange }: Props) {
           </div>
         </div>
         <div>
-          <label className="text-xs text-gray-500 mb-2 block">Moc KM (zakres)</label>
+          <label className="text-xs text-gray-500 mb-2 block">{tr('Moc KM (zakres)')}</label>
           <div className="flex gap-2">
             <input
               type="number"

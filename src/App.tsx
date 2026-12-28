@@ -1,3 +1,4 @@
+import { useEffect } from 'react'
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import LoginPage from './pages/LoginPage'
@@ -18,6 +19,7 @@ import EventCreatePage from './pages/EventCreatePage'
 import Footer from './components/Footer'
 import ProtectedRoute from './components/ProtectedRoute'
 import { useAuthStore } from './store/authStore'
+import { usePrefs } from './store/prefsStore'
 
 const queryClient = new QueryClient({
   defaultOptions: { queries: { retry: 1, staleTime: 30_000 } },
@@ -29,9 +31,13 @@ useAuthStore.subscribe((state, prev) => {
 })
 
 export default function App() {
+  const lang = usePrefs((s) => s.lang)
+  useEffect(() => {
+    document.documentElement.lang = lang
+  }, [lang])
   return (
     <QueryClientProvider client={queryClient}>
-      <BrowserRouter>
+      <BrowserRouter key={lang}>
         <Routes>
           {/* Public */}
           <Route path="/" element={<HomePage />} />

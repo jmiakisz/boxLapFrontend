@@ -7,6 +7,7 @@ import { beforeEach, expect, it, vi } from 'vitest'
 import client from '../api/client'
 import { useAuthStore } from '../store/authStore'
 import { useCart } from '../store/cartStore'
+import { usePrefs } from '../store/prefsStore'
 import { formatPrice, parsePrice } from '../utils/money'
 import AccountPage from './AccountPage'
 import AdminPage from './AdminPage'
@@ -32,6 +33,7 @@ const show = (page: ReactNode) =>
   )
 
 beforeEach(() => {
+  usePrefs.setState({ lang: 'pl', currency: 'pln' })
   vi.resetAllMocks()
   useAuthStore.setState({ token: 't', nickname: 'Jan', email: 'jan@example.com' })
 })
@@ -76,8 +78,9 @@ it('usunięcie czasu wymaga potwierdzenia', async () => {
 })
 
 const shop = {
-  open: true, testMode: false, courierPrice: 1500, lockerPrice: 1200, dispatchDays: 3,
-  products: [{ id: 'p1', slug: 'a', name: 'Produkt A', price: 49_900, stock: 3, features: [], images: [] }],
+  locked: false, open: true, testMode: false, dispatchDays: 3,
+  shippingPrices: { pln: { locker: 1200, courier: 1500 }, eur: { eu: 1500 } },
+  products: [{ id: 'p1', slug: 'a', name: 'Produkt A', price: 49_900, priceEur: 11_900, stock: 3, features: [], featuresEn: [], images: [] }],
 }
 
 it('koszyk wysyła sumę z dostawą i komunikat serwera pokazuje klientowi', async () => {
@@ -107,6 +110,23 @@ it('w trybie testowym klient nie może zamówić', async () => {
   show(<CartPage />)
   expect(await screen.findByText(/w trakcie uruchamiania/)).toBeTruthy()
   expect(screen.queryByText('Zamawiam z obowiązkiem zapłaty')).toBeNull()
+})
+
+it('po angielsku i w euro pokazuje cenę w EUR i dostawę do UE', async () => {
+  usePrefs.setState({ lang: 'en', currency: 'eur' })
+  useCart.setState({ items: { p1: 1 } })
+  serve({ '/shop': shop })
+  show(<CartPage />)
+  expect(await screen.findByText('Order with obligation to pay')).toBeTruthy()
+  expect(screen.getByText('€134.00')).toBeTruthy()
+  expect(screen.getByText('Germany')).toBeTruthy()
+})
+
+it('niezalogowany widzi prośbę o logowanie, gdy sklep jest zablokowany', async () => {
+  useAuthStore.setState({ token: null, nickname: null, email: null })
+  serve({ '/shop': { ...shop, locked: true, products: [], shippingPrices: {} } })
+  show(<CartPage />)
+  expect(await screen.findByText(/dostępny po zalogowaniu/)).toBeTruthy()
 })
 
 it('kwoty', () => {

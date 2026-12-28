@@ -14,6 +14,7 @@ import EventSettings from '../components/EventSettings'
 import { useMe } from '../hooks/useMe'
 import VehicleClassFields from '../components/VehicleClassFields'
 import type { Event, VehicleClass } from '../types'
+import { locale, tr } from '../i18n'
 
 const EMPTY_CLASS = (): VehicleClass => ({
   id: '', // nadaje serwer
@@ -90,7 +91,7 @@ export default function EventDetailPage() {
       setInviteNick('')
       setInviteError(null)
     },
-    onError: (err) => setInviteError(errorMessage(err, 'Nie udało się zaprosić kierowcy.')),
+    onError: (err) => setInviteError(errorMessage(err, tr('Nie udało się zaprosić kierowcy.'))),
   })
 
   const addClassMutation = useMutation({
@@ -103,12 +104,12 @@ export default function EventDetailPage() {
       setNewClass(EMPTY_CLASS())
       setAddClassError(null)
     },
-    onError: (err) => setAddClassError(errorMessage(err, 'Nie udało się dodać klasy.')),
+    onError: (err) => setAddClassError(errorMessage(err, tr('Nie udało się dodać klasy.'))),
   })
 
   const handleAddClass = (e: React.FormEvent) => {
     e.preventDefault()
-    if (!newClass.name.trim()) { setAddClassError('Podaj nazwę klasy.'); return }
+    if (!newClass.name.trim()) { setAddClassError(tr('Podaj nazwę klasy.')); return }
     addClassMutation.mutate(newClass)
   }
 
@@ -117,14 +118,14 @@ export default function EventDetailPage() {
     const n = inviteNick.trim()
     if (!n) return
     setInviteError(null)
-    if (n === nick) { setInviteError('Nie możesz zaprosić siebie.'); return }
+    if (n === nick) { setInviteError(tr('Nie możesz zaprosić siebie.')); return }
     setInviteChecking(true)
     try {
       const { taken } = await checkNick(n)
-      if (!taken) { setInviteError(`Nick "${n}" nie istnieje.`); return }
+      if (!taken) { setInviteError(tr('Nick "{nick}" nie istnieje.', { nick: n })); return }
       inviteMutation.mutate(n)
     } catch {
-      setInviteError('Błąd weryfikacji nicku.')
+      setInviteError(tr('Błąd weryfikacji nicku.'))
     } finally {
       setInviteChecking(false)
     }
@@ -143,8 +144,8 @@ export default function EventDetailPage() {
   if (!event) {
     return (
       <div className="min-h-screen bg-gray-950 text-white p-6 space-y-3">
-        <p className="text-red-400">{errorMessage(error, 'Nie znaleziono eventu.')}</p>
-        <Link to="/events" className="text-sm text-gray-400 hover:text-white">← Eventy</Link>
+        <p className="text-red-400">{errorMessage(error, tr('Nie znaleziono eventu.'))}</p>
+        <Link to="/events" className="text-sm text-gray-400 hover:text-white">{tr('← Eventy')}</Link>
       </div>
     )
   }
@@ -162,7 +163,7 @@ export default function EventDetailPage() {
     <div className="min-h-screen bg-gray-950 text-white">
       <header className="border-b border-gray-800 px-6 py-4 flex items-center gap-4">
         <Link to="/events" className="text-sm text-gray-400 hover:text-white transition-colors">
-          ← Eventy
+          {tr('← Eventy')}
         </Link>
         <div className="flex items-center gap-2">
           <h1 className="font-bold text-lg">{event.name}</h1>
@@ -173,14 +174,14 @@ export default function EventDetailPage() {
           )}
           {isPast && (
             <span className="text-xs bg-gray-800 text-gray-500 px-2 py-0.5 rounded-full">
-              zakończony
+              {tr('zakończony')}
             </span>
           )}
         </div>
         {isOrganizer && !editing && (
           <button type="button" onClick={() => setEditing(true)}
             className="ml-auto text-sm text-gray-300 hover:text-white cursor-pointer">
-            Edytuj
+            {tr('Edytuj')}
           </button>
         )}
       </header>
@@ -188,41 +189,41 @@ export default function EventDetailPage() {
       <main className="max-w-4xl mx-auto px-6 py-8">
         {isOrganizer && editing && <EventSettings event={event} onClose={() => setEditing(false)} />}
         {manageError && (
-          <p className="mb-4 text-sm text-red-400">{errorMessage(manageError, 'Nie udało się zapisać zmiany.')}</p>
+          <p className="mb-4 text-sm text-red-400">{errorMessage(manageError, tr('Nie udało się zapisać zmiany.'))}</p>
         )}
 
         {/* Event meta */}
         <div className="mb-8 flex flex-wrap gap-6 text-sm text-gray-400">
           <div>
-            <span className="text-gray-600 text-xs uppercase tracking-wider block mb-0.5">Tor</span>
+            <span className="text-gray-600 text-xs uppercase tracking-wider block mb-0.5">{tr('Tor')}</span>
             <Link to={`/tracks/${event.trackId}`} className="hover:text-white transition-colors">
               {track?.name ?? '—'}
             </Link>
           </div>
           <div>
-            <span className="text-gray-600 text-xs uppercase tracking-wider block mb-0.5">Organizator</span>
+            <span className="text-gray-600 text-xs uppercase tracking-wider block mb-0.5">{tr('Organizator')}</span>
             {event.organizerNick}
           </div>
           <div>
-            <span className="text-gray-600 text-xs uppercase tracking-wider block mb-0.5">Data</span>
-            {new Date(event.startAt).toLocaleDateString('pl-PL', { day: 'numeric', month: 'long', year: 'numeric' })}
+            <span className="text-gray-600 text-xs uppercase tracking-wider block mb-0.5">{tr('Data')}</span>
+            {new Date(event.startAt).toLocaleDateString(locale(), { day: 'numeric', month: 'long', year: 'numeric' })}
           </div>
           <div>
-            <span className="text-gray-600 text-xs uppercase tracking-wider block mb-0.5">Godziny</span>
-            {new Date(event.startAt).toLocaleTimeString('pl-PL', { hour: '2-digit', minute: '2-digit' })}
+            <span className="text-gray-600 text-xs uppercase tracking-wider block mb-0.5">{tr('Godziny')}</span>
+            {new Date(event.startAt).toLocaleTimeString(locale(), { hour: '2-digit', minute: '2-digit' })}
             {' – '}
-            {new Date(event.endAt).toLocaleTimeString('pl-PL', { hour: '2-digit', minute: '2-digit' })}
+            {new Date(event.endAt).toLocaleTimeString(locale(), { hour: '2-digit', minute: '2-digit' })}
           </div>
           <div>
-            <span className="text-gray-600 text-xs uppercase tracking-wider block mb-0.5">Uczestnicy</span>
-            {event.acceptedNicks.length} zaakceptowanych
+            <span className="text-gray-600 text-xs uppercase tracking-wider block mb-0.5">{tr('Uczestnicy')}</span>
+            {event.acceptedNicks.length}{' '}{tr('zaakceptowanych')}
           </div>
         </div>
 
         {!isPast && isMember && (
           <div className="mb-8 flex flex-wrap items-center gap-3">
             <span className="text-sm text-gray-400">
-              {isAccepted ? 'Bierzesz udział.' : isDeclined ? 'Nie bierzesz udziału.' : 'Jedziesz?'}
+              {isAccepted ? tr('Bierzesz udział.') : isDeclined ? tr('Nie bierzesz udziału.') : tr('Jedziesz?')}
             </span>
             <button
               type="button"
@@ -231,7 +232,7 @@ export default function EventDetailPage() {
               className="text-sm px-4 py-2 rounded-lg bg-green-900 text-green-400 hover:bg-green-800
                          disabled:opacity-50 transition-colors cursor-pointer"
             >
-              Jadę
+              {tr('Jadę')}
             </button>
             <button
               type="button"
@@ -240,10 +241,10 @@ export default function EventDetailPage() {
               className="text-sm px-4 py-2 rounded-lg bg-gray-800 text-gray-300 hover:bg-gray-700
                          disabled:opacity-50 transition-colors cursor-pointer"
             >
-              Nie jadę
+              {tr('Nie jadę')}
             </button>
             {respond.isError && (
-              <p className="text-xs text-red-400">{errorMessage(respond.error, 'Nie udało się zapisać odpowiedzi.')}</p>
+              <p className="text-xs text-red-400">{errorMessage(respond.error, tr('Nie udało się zapisać odpowiedzi.'))}</p>
             )}
           </div>
         )}
@@ -252,11 +253,11 @@ export default function EventDetailPage() {
         <div className="mb-8 bg-gray-900 border border-gray-800 rounded-xl p-5">
           <div className="flex items-start justify-between gap-6 flex-wrap">
             <div className="space-y-3 min-w-0">
-              <h2 className="text-sm font-semibold text-gray-400 uppercase tracking-wider">Uczestnicy</h2>
+              <h2 className="text-sm font-semibold text-gray-400 uppercase tracking-wider">{tr('Uczestnicy')}</h2>
               {[
-                { label: 'Zaakceptowali', nicks: event.acceptedNicks, color: 'text-green-400' },
-                { label: 'Zaproszeni', nicks: event.invitedNicks, color: 'text-yellow-400' },
-                { label: 'Odrzucili', nicks: event.declinedNicks, color: 'text-gray-500' },
+                { label: tr('Zaakceptowali'), nicks: event.acceptedNicks, color: 'text-green-400' },
+                { label: tr('Zaproszeni'), nicks: event.invitedNicks, color: 'text-yellow-400' },
+                { label: tr('Odrzucili'), nicks: event.declinedNicks, color: 'text-gray-500' },
               ].map(({ label, nicks, color }) =>
                 nicks.length > 0 ? (
                   <div key={label}>
@@ -267,7 +268,7 @@ export default function EventDetailPage() {
                           {n}
                           {isOrganizer && (
                             <span className="ml-2">
-                              <ConfirmButton label="usuń" question="Usunąć osobę i jej czasy?"
+                              <ConfirmButton label={tr('usuń')} question={tr('Usunąć osobę i jej czasy?')}
                                 disabled={removeNick.isPending} onConfirm={() => removeNick.mutate(n)} />
                             </span>
                           )}
@@ -278,19 +279,19 @@ export default function EventDetailPage() {
                 ) : null
               )}
               {event.acceptedNicks.length === 0 && event.invitedNicks.length === 0 && (
-                <p className="text-sm text-gray-600">Brak uczestników.</p>
+                <p className="text-sm text-gray-600">{tr('Brak uczestników.')}</p>
               )}
             </div>
 
             {isOrganizer && (
               <form onSubmit={handleInvite} className="shrink-0">
                 <label className="text-xs text-gray-600 uppercase tracking-wider block mb-2">
-                  Zaproś kierowcę
+                  {tr('Zaproś kierowcę')}
                 </label>
                 <div className="flex gap-2">
                   <input
                     type="text"
-                    placeholder="Nick…"
+                    placeholder={tr('Nick…')}
                     value={inviteNick}
                     onChange={(e) => setInviteNick(e.target.value)}
                     className="bg-gray-800 border border-gray-700 text-white text-sm rounded-lg px-3 py-2
@@ -302,7 +303,7 @@ export default function EventDetailPage() {
                     className="bg-red-600 hover:bg-red-700 disabled:bg-red-900 text-white text-sm px-4 py-2
                                rounded-lg transition-colors cursor-pointer"
                   >
-                    {inviteChecking ? '…' : inviteMutation.isPending ? 'Wysyłanie…' : 'Zaproś'}
+                    {inviteChecking ? '…' : inviteMutation.isPending ? tr('Wysyłanie…') : tr('Zaproś')}
                   </button>
                 </div>
                 {inviteError && <p className="text-xs text-red-400 mt-1.5">{inviteError}</p>}
@@ -318,13 +319,13 @@ export default function EventDetailPage() {
             className="mb-6 bg-gray-900 border border-gray-800 rounded-xl p-5 space-y-4"
           >
             <div className="flex items-center justify-between">
-              <h2 className="text-sm font-semibold text-gray-400 uppercase tracking-wider">Nowa klasa</h2>
+              <h2 className="text-sm font-semibold text-gray-400 uppercase tracking-wider">{tr('Nowa klasa')}</h2>
               <button
                 type="button"
                 onClick={() => { setAddingClass(false); setAddClassError(null) }}
                 className="text-xs text-gray-600 hover:text-red-400 cursor-pointer"
               >
-                Anuluj
+                {tr('Anuluj')}
               </button>
             </div>
 
@@ -341,7 +342,7 @@ export default function EventDetailPage() {
               className="bg-red-600 hover:bg-red-700 disabled:bg-red-900 text-white text-sm font-semibold
                          px-5 py-2.5 rounded-lg transition-colors cursor-pointer"
             >
-              {addClassMutation.isPending ? 'Zapisywanie…' : 'Dodaj klasę'}
+              {addClassMutation.isPending ? tr('Zapisywanie…') : tr('Dodaj klasę')}
             </button>
           </form>
         )}
@@ -374,13 +375,13 @@ export default function EventDetailPage() {
                   className="shrink-0 px-4 py-2 rounded-lg text-sm font-medium transition-colors cursor-pointer
                              border border-dashed border-gray-700 text-gray-400 hover:text-white hover:border-gray-500"
                 >
-                  + Dodaj klasę
+                  {tr('+ Dodaj klasę')}
                 </button>
               )}
             </div>
 
             {leaderboard.length === 0 ? (
-              <p className="text-gray-500 text-sm">Brak wyników w tej klasie.</p>
+              <p className="text-gray-500 text-sm">{tr('Brak wyników w tej klasie.')}</p>
             ) : (
               <div className="bg-gray-900 border border-gray-800 rounded-xl overflow-hidden">
                 <div className="overflow-x-auto">
@@ -388,11 +389,11 @@ export default function EventDetailPage() {
                   <thead>
                     <tr className="border-b border-gray-800 text-gray-400 text-xs uppercase tracking-wider">
                       <th className="text-left px-4 py-3 w-10">#</th>
-                      <th className="text-left px-4 py-3">Kierowca</th>
-                      <th className="text-left px-4 py-3">Pojazd</th>
-                      <th className="text-right px-4 py-3">Max km/h</th>
-                      <th className="text-right px-4 py-3">Czas</th>
-                      <th className="px-4 py-3" aria-label="Akcje" />
+                      <th className="text-left px-4 py-3">{tr('Kierowca')}</th>
+                      <th className="text-left px-4 py-3">{tr('Pojazd')}</th>
+                      <th className="text-right px-4 py-3">{tr('Max km/h')}</th>
+                      <th className="text-right px-4 py-3">{tr('Czas')}</th>
+                      <th className="px-4 py-3" aria-label={tr('Akcje')} />
                     </tr>
                   </thead>
                   <tbody>
@@ -413,7 +414,7 @@ export default function EventDetailPage() {
                         <td className="px-4 py-3 font-medium">
                           {lap.driverNickname}
                           {lap.driverNickname === nick && (
-                            <span className="ml-2 text-xs text-red-400">(Ty)</span>
+                            <span className="ml-2 text-xs text-red-400">{tr('(Ty)')}</span>
                           )}
                         </td>
                         <td className="px-4 py-3 text-gray-400">
@@ -427,7 +428,7 @@ export default function EventDetailPage() {
                         </td>
                         <td className="px-4 py-3 text-right">
                           {(isOrganizer || lap.driverNickname === nick) && (
-                            <ConfirmButton label="Usuń" question="Usunąć ten czas?"
+                            <ConfirmButton label={tr('Usuń')} question={tr('Usunąć ten czas?')}
                               disabled={removeLap.isPending} onConfirm={() => removeLap.mutate(lap.id)} />
                           )}
                         </td>
@@ -441,13 +442,13 @@ export default function EventDetailPage() {
           </>
         ) : (
           <div className="space-y-3">
-            <p className="text-gray-500 text-sm">Ten event nie ma zdefiniowanych klas pojazdów.</p>
+            <p className="text-gray-500 text-sm">{tr('Ten event nie ma zdefiniowanych klas pojazdów.')}</p>
             {isOrganizer && !addingClass && (
               <button
                 onClick={() => setAddingClass(true)}
                 className="text-sm text-red-400 hover:text-red-300 cursor-pointer"
               >
-                + Dodaj klasę
+                {tr('+ Dodaj klasę')}
               </button>
             )}
           </div>
@@ -460,7 +461,7 @@ export default function EventDetailPage() {
 function LoadingScreen() {
   return (
     <div className="min-h-screen bg-gray-950 flex items-center justify-center">
-      <p className="text-gray-400">Ładowanie…</p>
+      <p className="text-gray-400">{tr('Ładowanie…')}</p>
     </div>
   )
 }

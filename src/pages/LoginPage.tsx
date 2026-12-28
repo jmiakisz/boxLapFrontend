@@ -3,6 +3,7 @@ import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { login, register } from '../api/auth'
 import { useAuthStore } from '../store/authStore'
 import { errorMessage } from '../utils/errors'
+import { tr } from '../i18n'
 
 type Mode = 'login' | 'register'
 
@@ -35,7 +36,7 @@ export default function LoginPage() {
       setAuth(data)
       navigate(from, { replace: true })
     } catch (err: unknown) {
-      setError(errorMessage(err, mode === 'login' ? 'Nie udało się zalogować.' : 'Nie udało się zarejestrować.'))
+      setError(errorMessage(err, mode === 'login' ? tr('Nie udało się zalogować.') : tr('Nie udało się zarejestrować.')))
     } finally {
       setLoading(false)
     }
@@ -47,12 +48,7 @@ export default function LoginPage() {
     <div className="min-h-screen bg-gray-950 flex items-center justify-center p-4">
       <div className="w-full max-w-sm">
         <div className="mb-8 text-center">
-          <div className="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-red-600 mb-4">
-            <svg className="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2}
-                d="M13 10V3L4 14h7v7l9-11h-7z" />
-            </svg>
-          </div>
+          <img src="/logo.svg" alt="" className="w-20 h-20 mx-auto mb-2" />
           <h1 className="text-3xl font-bold text-white tracking-tight">LapBox</h1>
         </div>
 
@@ -66,7 +62,7 @@ export default function LoginPage() {
                 mode === 'login' ? 'bg-gray-700 text-white' : 'text-gray-400 hover:text-white'
               }`}
             >
-              Logowanie
+              {tr('Logowanie')}
             </button>
             <button
               type="button"
@@ -75,14 +71,14 @@ export default function LoginPage() {
                 mode === 'register' ? 'bg-gray-700 text-white' : 'text-gray-400 hover:text-white'
               }`}
             >
-              Rejestracja
+              {tr('Rejestracja')}
             </button>
           </div>
 
           <form onSubmit={handleSubmit} className="space-y-4">
             {mode === 'register' && (
               <div>
-                <label className="block text-sm font-medium text-gray-300 mb-1.5">Nick</label>
+                <label className="block text-sm font-medium text-gray-300 mb-1.5">{tr('Nick')}</label>
                 <input
                   type="text"
                   required
@@ -92,7 +88,7 @@ export default function LoginPage() {
                   className="w-full px-3.5 py-2.5 rounded-lg bg-gray-800 border border-gray-700 text-white text-sm
                              focus:outline-none focus:ring-2 focus:ring-red-500 focus:border-transparent
                              placeholder:text-gray-500"
-                  placeholder="np. FastJan"
+                  placeholder={tr('np. FastJan')}
                 />
               </div>
             )}
@@ -108,12 +104,12 @@ export default function LoginPage() {
                 className="w-full px-3.5 py-2.5 rounded-lg bg-gray-800 border border-gray-700 text-white text-sm
                            focus:outline-none focus:ring-2 focus:ring-red-500 focus:border-transparent
                            placeholder:text-gray-500"
-                placeholder="jan@example.com"
+                placeholder={tr('jan@example.com')}
               />
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-gray-300 mb-1.5">Hasło</label>
+              <label className="block text-sm font-medium text-gray-300 mb-1.5">{tr('Hasło')}</label>
               <input
                 type="password"
                 required
@@ -127,12 +123,12 @@ export default function LoginPage() {
                 placeholder="••••••••"
               />
               {mode === 'register' && (
-                <p className="text-xs text-gray-600 mt-1">minimum 6 znaków</p>
+                <p className="text-xs text-gray-600 mt-1">{tr('minimum 6 znaków')}</p>
               )}
               {mode === 'login' && (
                 <p className="mt-1.5 text-right">
                   <Link to="/forgot" className="text-xs text-gray-500 hover:text-white transition-colors">
-                    Nie pamiętasz hasła?
+                    {tr('Nie pamiętasz hasła?')}
                   </Link>
                 </p>
               )}
@@ -152,8 +148,8 @@ export default function LoginPage() {
                          transition-colors duration-150 cursor-pointer"
             >
               {loading
-                ? mode === 'login' ? 'Logowanie…' : 'Rejestracja…'
-                : mode === 'login' ? 'Zaloguj się' : 'Zarejestruj się'
+                ? mode === 'login' ? tr('Logowanie…') : tr('Rejestracja…')
+                : mode === 'login' ? tr('Zaloguj się') : tr('Zarejestruj się')
               }
             </button>
           </form>
@@ -161,13 +157,13 @@ export default function LoginPage() {
 
         {mode === 'register' && (
           <p className="text-center mt-4 text-xs text-gray-400">
-            Jak przetwarzamy dane: <Link to="/privacy" className="underline">polityka prywatności</Link>
+            {tr('Jak przetwarzamy dane:')}{' '}<Link to="/privacy" className="underline">{tr('polityka prywatności')}</Link>
           </p>
         )}
 
         <p className="text-center mt-6">
           <Link to="/tracks" className="text-sm text-gray-500 hover:text-white transition-colors">
-            Zobacz rekordy bez logowania
+            {tr('Zobacz rekordy bez logowania')}
           </Link>
         </p>
       </div>

@@ -4,6 +4,7 @@ import { getEvents, acceptEvent, declineEvent } from '../api/events'
 import AccountMenu from '../components/AccountMenu'
 import { useAuthStore } from '../store/authStore'
 import { errorMessage } from '../utils/errors'
+import { locale, tr } from '../i18n'
 
 export default function EventsPage() {
   const nick = useAuthStore((s) => s.nickname)!
@@ -39,10 +40,10 @@ export default function EventsPage() {
       <header className="border-b border-gray-800 px-6 py-4 flex flex-wrap gap-3 items-center justify-between">
         <div className="flex items-center gap-4">
           <Link to="/tracks" className="text-sm text-gray-400 hover:text-white transition-colors">
-            ← Leaderboard
+            {tr('← Leaderboard')}
           </Link>
           <span className="text-gray-700">|</span>
-          <span className="font-semibold">Moje eventy</span>
+          <span className="font-semibold">{tr('Moje eventy')}</span>
         </div>
         <div className="flex items-center gap-4">
           <AccountMenu />
@@ -50,27 +51,27 @@ export default function EventsPage() {
             to="/events/create"
             className="bg-red-600 hover:bg-red-700 text-white text-sm font-medium px-4 py-2 rounded-lg transition-colors"
           >
-            + Nowy event
+            {tr('+ Nowy event')}
           </Link>
         </div>
       </header>
 
       <main className="max-w-3xl mx-auto px-6 py-8 space-y-10">
-        {isLoading && <p className="text-gray-400">Ładowanie…</p>}
+        {isLoading && <p className="text-gray-400">{tr('Ładowanie…')}</p>}
 
-        {isError && <p className="text-red-400">Błąd ładowania eventów.</p>}
+        {isError && <p className="text-red-400">{tr('Błąd ładowania eventów.')}</p>}
         {actionError && (
-          <p className="text-red-400 text-sm">{errorMessage(actionError, 'Nie udało się zapisać odpowiedzi.')}</p>
+          <p className="text-red-400 text-sm">{errorMessage(actionError, tr('Nie udało się zapisać odpowiedzi.'))}</p>
         )}
 
         {!isLoading && !isError && events.length === 0 && (
-          <p className="text-gray-500">Nie masz jeszcze żadnych eventów.</p>
+          <p className="text-gray-500">{tr('Nie masz jeszcze żadnych eventów.')}</p>
         )}
 
         {organized.length > 0 && (
           <section>
             <h2 className="text-sm font-semibold text-gray-400 uppercase tracking-wider mb-4">
-              Organizuję
+              {tr('Organizuję')}
             </h2>
             <EventList events={organized} nick={nick} now={now} pending={pending}
               onAccept={accept.mutate} onDecline={decline.mutate} />
@@ -80,7 +81,7 @@ export default function EventsPage() {
         {invited.length > 0 && (
           <section>
             <h2 className="text-sm font-semibold text-gray-400 uppercase tracking-wider mb-4">
-              Zaproszenia
+              {tr('Zaproszenia')}
             </h2>
             <EventList events={invited} nick={nick} now={now} pending={pending}
               onAccept={accept.mutate} onDecline={decline.mutate} />
@@ -129,23 +130,23 @@ function EventList({
                   )}
                   {isPast && (
                     <span className="text-xs bg-gray-800 text-gray-500 px-2 py-0.5 rounded-full shrink-0">
-                      zakończony
+                      {tr('zakończony')}
                     </span>
                   )}
                 </div>
                 <p className="text-sm text-gray-400">
-                  {new Date(event.startAt).toLocaleDateString('pl-PL', { day: 'numeric', month: 'short', year: 'numeric' })}
+                  {new Date(event.startAt).toLocaleDateString(locale(), { day: 'numeric', month: 'short', year: 'numeric' })}
                   {' • '}
-                  {new Date(event.startAt).toLocaleTimeString('pl-PL', { hour: '2-digit', minute: '2-digit' })}
+                  {new Date(event.startAt).toLocaleTimeString(locale(), { hour: '2-digit', minute: '2-digit' })}
                   {' – '}
-                  {new Date(event.endAt).toLocaleTimeString('pl-PL', { hour: '2-digit', minute: '2-digit' })}
+                  {new Date(event.endAt).toLocaleTimeString(locale(), { hour: '2-digit', minute: '2-digit' })}
                 </p>
                 {!isOrganizer && (
-                  <p className="text-xs text-gray-500 mt-0.5">org. {event.organizerNick}</p>
+                  <p className="text-xs text-gray-500 mt-0.5">{tr('org.')} {event.organizerNick}</p>
                 )}
                 {isOrganizer && (
                   <p className="text-xs text-gray-500 mt-0.5">
-                    {event.acceptedNicks.length} zaakceptowanych · {event.invitedNicks.length} zaproszonych
+                    {event.acceptedNicks.length}{' '}{tr('zaakceptowanych ·')}{' '}{event.invitedNicks.length}{' '}{tr('zaproszonych')}
                   </p>
                 )}
               </div>
@@ -162,7 +163,7 @@ function EventList({
                           : 'bg-green-900 text-green-400 hover:bg-green-800'
                       }`}
                     >
-                      {isAccepted ? '✓ Jadę' : 'Jadę'}
+                      {isAccepted ? tr('✓ Jadę') : tr('Jadę')}
                     </button>
                     <button
                       onClick={() => onDecline(event.id)}
@@ -173,7 +174,7 @@ function EventList({
                           : 'bg-gray-800 text-gray-400 hover:bg-gray-700'
                       }`}
                     >
-                      {isDeclined ? '✕ Nie jadę' : 'Nie jadę'}
+                      {isDeclined ? tr('✕ Nie jadę') : tr('Nie jadę')}
                     </button>
                   </>
                 )}
@@ -181,7 +182,7 @@ function EventList({
                   to={`/events/${event.id}`}
                   className="text-xs px-3 py-1.5 rounded-lg bg-gray-800 text-gray-300 hover:bg-gray-700 transition-colors"
                 >
-                  Szczegóły →
+                  {tr('Szczegóły →')}
                 </Link>
               </div>
             </div>

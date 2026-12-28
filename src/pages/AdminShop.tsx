@@ -10,6 +10,7 @@ import { cardClass, inputClass, primaryButton, sectionTitle } from '../component
 import type { Order, Product } from '../types'
 import { errorMessage } from '../utils/errors'
 import { formatPrice, parsePrice } from '../utils/money'
+import { countryName } from '../utils/countries'
 import { STATUS_LABEL } from '../utils/orderStatus'
 
 const linkButton = 'text-xs text-gray-300 underline hover:text-white cursor-pointer disabled:opacity-50'
@@ -58,10 +59,10 @@ function OrderCard({ order: o }: { order: Order }) {
       </div>
       {o.withdrawalAt && <p className="text-yellow-400">⚠ Odstąpienie od umowy: {new Date(o.withdrawalAt).toLocaleString('pl-PL')}</p>}
       <ul>{o.items.map((i) => <li key={i.productId}>{i.quantity} × {i.name}</li>)}</ul>
-      <p className="font-semibold">{formatPrice(o.total)}</p>
+      <p className="font-semibold">{formatPrice(o.total, o.currency)}</p>
       <p className="text-gray-300">
         {o.name}, {o.phone}, {o.email}<br />
-        {o.shipping === 'locker' ? `Paczkomat ${o.locker}` : `Kurier: ${o.street}, ${o.postcode} ${o.city}`}
+        {o.shipping === 'locker' ? `Paczkomat ${o.locker}` : `Kurier: ${o.street}, ${o.postcode} ${o.city}${o.country ? `, ${countryName(o.country)}` : ''}`}
         {o.nip && <><br />Faktura: {o.companyName}, NIP {o.nip}</>}
         {o.note && <><br />Uwagi: {o.note}</>}
         {o.trackingNumber && <><br />Przesyłka: {o.trackingNumber}</>}
@@ -132,7 +133,7 @@ function ProductCard({ product: p, onEdit }: { product: Product; onEdit: () => v
   return (
     <article className={`${cardClass} text-sm space-y-4`}>
       <div className="flex flex-wrap justify-between gap-3">
-        <h3 className="font-semibold">{p.name} <span className="text-gray-400 font-normal">{formatPrice(p.price)}</span></h3>
+        <h3 className="font-semibold">{p.name} <span className="text-gray-400 font-normal">{formatPrice(p.price)}{p.priceEur && ` / ${formatPrice(p.priceEur, 'eur')}`}</span></h3>
         <span className={p.active ? 'text-green-400' : 'text-gray-400'}>{p.active ? '✓ widoczny' : 'ukryty'}</span>
       </div>
       <div className="flex flex-wrap gap-3">
@@ -167,6 +168,8 @@ const slugify = (name: string) =>
   name.toLowerCase().replace(/ł/g, 'l').normalize('NFD').replace(/[\u0300-\u036f]/g, '')
     .replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
 
+const lines = (text: string) => text.split('\n').map((l) => l.trim()).filter(Boolean)
+
 function ProductForm({ product, position, onClose }: { product?: Product; position: number; onClose: () => void }) {
   const refresh = useRefreshProducts()
   const [name, setName] = useState(product?.name ?? '')
@@ -175,6 +178,10 @@ function ProductForm({ product, position, onClose }: { product?: Product; positi
   const [price, setPrice] = useState(priceText(product?.price))
   const [features, setFeatures] = useState(product?.features.join('\n') ?? '')
   const [description, setDescription] = useState(product?.description ?? '')
+  const [priceEur, setPriceEur] = useState(priceText(product?.priceEur))
+  const [taglineEn, setTaglineEn] = useState(product?.taglineEn ?? '')
+  const [featuresEn, setFeaturesEn] = useState(product?.featuresEn.join('\n') ?? '')
+  const [descriptionEn, setDescriptionEn] = useState(product?.descriptionEn ?? '')
   const [active, setActive] = useState(product?.active ?? false)
   const [order, setOrder] = useState(String(position))
   const [badPrice, setBadPrice] = useState(false)
@@ -185,11 +192,13 @@ function ProductForm({ product, position, onClose }: { product?: Product; positi
   const submit = (e: FormEvent) => {
     e.preventDefault()
     const amount = parsePrice(price)
-    setBadPrice(amount === null)
-    if (amount === null) return
+    const amountEur = priceEur.trim() ? parsePrice(priceEur) : null
+    const wrong = amount === null || (!!priceEur.trim() && amountEur === null)
+    setBadPrice(wrong)
+    if (amount === null || wrong) return
     save.mutate({
       name, slug: slug || slugify(name), tagline, price: amount, description, active, position: Number(order),
-      features: features.split('\n').map((f) => f.trim()).filter(Boolean),
+      features: lines(features), priceEur: amountEur, taglineEn, descriptionEn, featuresEn: lines(featuresEn),
     })
   }
   const label = 'block text-sm text-gray-300 space-y-1.5'
@@ -200,9 +209,11 @@ function ProductForm({ product, position, onClose }: { product?: Product; positi
         <input required maxLength={100} value={name} onChange={(e) => setName(e.target.value)} className={inputClass} /></label>
       <label className={label}><span>Krótkie hasło (opcjonalnie)</span>
         <input maxLength={200} value={tagline} onChange={(e) => setTagline(e.target.value)} className={inputClass} /></label>
-      <div className="grid sm:grid-cols-3 gap-4">
+      <div className="grid sm:grid-cols-4 gap-4">
         <label className={label}><span>Cena brutto (zł)</span>
           <input required inputMode="decimal" placeholder="499,00" value={price} onChange={(e) => setPrice(e.target.value)} className={inputClass} /></label>
+        <label className={label}><span>Cena brutto (€)</span>
+          <input inputMode="decimal" placeholder="opcjonalnie" value={priceEur} onChange={(e) => setPriceEur(e.target.value)} className={inputClass} /></label>
         <label className={label}><span>Adres strony</span>
           <input maxLength={60} placeholder={slugify(name)} value={slug} onChange={(e) => setSlug(e.target.value)} className={inputClass} /></label>
         <label className={label}><span>Kolejność</span>
@@ -212,6 +223,14 @@ function ProductForm({ product, position, onClose }: { product?: Product; positi
         <textarea rows={5} value={features} onChange={(e) => setFeatures(e.target.value)} className={inputClass} /></label>
       <label className={label}><span>Opis</span>
         <textarea rows={8} maxLength={10000} value={description} onChange={(e) => setDescription(e.target.value)} className={inputClass} /></label>
+      <h4 className={sectionTitle}>Po angielsku</h4>
+      <p className="text-sm text-gray-400">Puste pole oznacza, że na angielskiej stronie pokaże się polski tekst.</p>
+      <label className={label}><span>Krótkie hasło po angielsku</span>
+        <input maxLength={200} value={taglineEn} onChange={(e) => setTaglineEn(e.target.value)} className={inputClass} /></label>
+      <label className={label}><span>Cechy po angielsku, każda w nowej linii</span>
+        <textarea rows={5} value={featuresEn} onChange={(e) => setFeaturesEn(e.target.value)} className={inputClass} /></label>
+      <label className={label}><span>Opis po angielsku</span>
+        <textarea rows={8} maxLength={10000} value={descriptionEn} onChange={(e) => setDescriptionEn(e.target.value)} className={inputClass} /></label>
       <label className="flex items-center gap-3 text-sm cursor-pointer">
         <input type="checkbox" checked={active} onChange={(e) => setActive(e.target.checked)} className="w-4 h-4 accent-red-600" />
         Widoczny na stronie
@@ -236,12 +255,20 @@ export function ShopConfig() {
   return <ConfigForm view={data} />
 }
 
+const DELIVERY = [
+  ['Paczkomat', 'lockerPrice', 'lockerPriceEur'],
+  ['Kurier w Polsce', 'courierPrice', 'courierPriceEur'],
+  ['Kurier do innych krajów UE', 'euPrice', 'euPriceEur'],
+] as const
+type PriceKey = (typeof DELIVERY)[number][1 | 2]
+
 function ConfigForm({ view }: { view: SettingsView }) {
   const qc = useQueryClient()
   const s = view.settings
   const [open, setOpen] = useState(s.open)
-  const [courier, setCourier] = useState(priceText(s.courierPrice))
-  const [locker, setLocker] = useState(priceText(s.lockerPrice))
+  const [membersOnly, setMembersOnly] = useState(s.membersOnly)
+  const [prices, setPrices] = useState(() => Object.fromEntries(
+    DELIVERY.flatMap(([, pln, eur]) => [pln, eur]).map((key) => [key, priceText(s[key])])) as Record<PriceKey, string>)
   const [days, setDays] = useState(s.dispatchDays?.toString() ?? '')
   const [bad, setBad] = useState(false)
   const save = useMutation({
@@ -253,27 +280,40 @@ function ConfigForm({ view }: { view: SettingsView }) {
   })
   const submit = (e: FormEvent) => {
     e.preventDefault()
-    const courierPrice = courier.trim() ? parsePrice(courier) : null
-    const lockerPrice = locker.trim() ? parsePrice(locker) : null
-    const wrong = (!!courier.trim() && courierPrice === null) || (!!locker.trim() && lockerPrice === null)
+    const parsed = {} as Record<PriceKey, number | null>
+    let wrong = false
+    for (const key of Object.keys(prices) as PriceKey[]) {
+      parsed[key] = prices[key].trim() ? parsePrice(prices[key]) : null
+      if (prices[key].trim() && parsed[key] === null) wrong = true
+    }
     setBad(wrong)
-    if (!wrong) save.mutate({ open, courierPrice, lockerPrice, dispatchDays: days ? Number(days) : null })
+    if (!wrong) save.mutate({ ...parsed, open, membersOnly, dispatchDays: days ? Number(days) : null })
   }
   return (
     <form onSubmit={submit} className={`${cardClass} space-y-4`}>
       {view.missing && <p className="text-sm text-yellow-400">⚠ Sklep nie przyjmie zamówień: {view.missing}.</p>}
-      <div className="grid sm:grid-cols-3 gap-4 text-sm text-gray-300">
-        <label className="space-y-1.5"><span>Paczkomat (zł)</span>
-          <input inputMode="decimal" value={locker} onChange={(e) => setLocker(e.target.value)} className={inputClass} /></label>
-        <label className="space-y-1.5"><span>Kurier (zł)</span>
-          <input inputMode="decimal" value={courier} onChange={(e) => setCourier(e.target.value)} className={inputClass} /></label>
+      {DELIVERY.map(([name, ...keys]) => (
+        <div key={name} className="grid sm:grid-cols-[1fr_8rem_8rem] items-center gap-3 text-sm text-gray-300">
+          <span>{name}</span>
+          {keys.map((key, i) => (
+            <input key={key} inputMode="decimal" aria-label={`${name} (${i ? '€' : 'zł'})`} placeholder={i ? '€' : 'zł'} value={prices[key]}
+              onChange={(e) => setPrices((p) => ({ ...p, [key]: e.target.value }))} className={inputClass} />
+          ))}
+        </div>
+      ))}
+      <div className="max-w-60 text-sm text-gray-300">
         <label className="space-y-1.5"><span>Wysyłka w ciągu (dni robocze)</span>
           <input type="number" min={1} max={30} value={days} onChange={(e) => setDays(e.target.value)} className={inputClass} /></label>
       </div>
-      <p className="text-sm text-gray-400">Puste pole wyłącza ten sposób dostawy, a 0 oznacza dostawę bezpłatną.</p>
+      <p className="text-sm text-gray-400">Puste pole wyłącza ten sposób dostawy, a 0 oznacza dostawę bezpłatną.
+        Euro pojawi się na stronie, gdy każdy widoczny produkt i choć jedna dostawa mają cenę w €.</p>
       <label className="flex items-center gap-3 text-sm cursor-pointer">
         <input type="checkbox" checked={open} onChange={(e) => setOpen(e.target.checked)} className="w-4 h-4 accent-red-600" />
         Sklep otwarty
+      </label>
+      <label className="flex items-center gap-3 text-sm cursor-pointer">
+        <input type="checkbox" checked={membersOnly} onChange={(e) => setMembersOnly(e.target.checked)} className="w-4 h-4 accent-red-600" />
+        Sklep widoczny tylko dla zalogowanych
       </label>
       {bad && <p className="text-sm text-red-400">Podaj cenę dostawy, np. 14,99.</p>}
       <Failure error={save.error} text="Nie udało się zapisać." />

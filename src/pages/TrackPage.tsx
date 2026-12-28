@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { getTrack } from '../api/tracks'
 import { getLeaderboard, type LeaderboardFilters } from '../api/lapRecords'
 import { formatLapTime } from '../utils/time'
+import { locale, tr } from '../i18n'
 
 type VehicleType = 'all' | 'motorcycle' | 'car'
 type MotoCategory = 'all' | 'sport' | 'naked' | 'supermoto' | 'other'
@@ -70,8 +71,8 @@ export default function TrackPage() {
   if (trackError) {
     return (
       <div className="min-h-screen bg-gray-950 text-white p-6 space-y-3">
-        <p className="text-red-400">Nie udało się wczytać toru — mógł zostać usunięty.</p>
-        <Link to="/tracks" className="text-sm text-gray-400 hover:text-white">← Tory</Link>
+        <p className="text-red-400">{tr('Nie udało się wczytać toru — mógł zostać usunięty.')}</p>
+        <Link to="/tracks" className="text-sm text-gray-400 hover:text-white">{tr('← Tory')}</Link>
       </div>
     )
   }
@@ -80,14 +81,14 @@ export default function TrackPage() {
     <div className="min-h-screen bg-gray-950 text-white">
       <header className="border-b border-gray-800 px-6 py-4 flex items-center gap-4">
         <Link to="/tracks" className="text-sm text-gray-400 hover:text-white transition-colors">
-          ← Tory
+          {tr('← Tory')}
         </Link>
         {track && (
           <div className="flex items-center gap-2">
             <h1 className="font-bold text-lg">{track.name}</h1>
             {track.verified && (
               <span className="text-xs bg-green-900 text-green-400 px-2 py-0.5 rounded-full">
-                oficjalny
+                {tr('oficjalny')}
               </span>
             )}
             {track.lengthMeters && (
@@ -103,13 +104,13 @@ export default function TrackPage() {
         {/* Filters sidebar */}
         <aside className="md:w-56 shrink-0">
           <div className="flex items-center justify-between mb-4">
-            <h2 className="text-sm font-semibold text-gray-300">Filtry</h2>
+            <h2 className="text-sm font-semibold text-gray-300">{tr('Filtry')}</h2>
             {activeFilterCount > 0 && (
               <button
                 onClick={() => setFilters(DEFAULT_FILTERS)}
                 className="text-xs text-red-400 hover:text-red-300 cursor-pointer"
               >
-                Wyczyść ({activeFilterCount})
+                {tr('Wyczyść (')}{activeFilterCount})
               </button>
             )}
           </div>
@@ -117,7 +118,7 @@ export default function TrackPage() {
           <div className="space-y-5">
             {/* Vehicle type */}
             <div>
-              <label className="text-xs text-gray-500 uppercase tracking-wider mb-2 block">Pojazd</label>
+              <label className="text-xs text-gray-500 uppercase tracking-wider mb-2 block">{tr('Pojazd')}</label>
               <div className="flex flex-wrap md:flex-col gap-1">
                 {(['all', 'motorcycle', 'car'] as VehicleType[]).map((t) => (
                   <button
@@ -132,7 +133,7 @@ export default function TrackPage() {
                         : 'text-gray-400 hover:bg-gray-800'
                     }`}
                   >
-                    {t === 'all' ? 'Wszystkie' : t === 'motorcycle' ? 'Motocykle' : 'Samochody'}
+                    {t === 'all' ? tr('Wszystkie') : t === 'motorcycle' ? tr('Motocykle') : tr('Samochody')}
                   </button>
                 ))}
               </div>
@@ -141,7 +142,7 @@ export default function TrackPage() {
             {/* Moto category */}
             {filters.vehicleType === 'motorcycle' && (
               <div>
-                <label className="text-xs text-gray-500 uppercase tracking-wider mb-2 block">Kategoria</label>
+                <label className="text-xs text-gray-500 uppercase tracking-wider mb-2 block">{tr('Kategoria')}</label>
                 <div className="flex flex-wrap md:flex-col gap-1">
                   {(['all', 'sport', 'naked', 'supermoto', 'other'] as MotoCategory[]).map((c) => (
                     <button
@@ -153,7 +154,7 @@ export default function TrackPage() {
                           : 'text-gray-400 hover:bg-gray-800'
                       }`}
                     >
-                      {c === 'all' ? 'Wszystkie' : c === 'sport' ? 'Sport' : c === 'naked' ? 'Naked' : c === 'supermoto' ? 'Supermoto' : 'Inne'}
+                      {c === 'all' ? tr('Wszystkie') : c === 'sport' ? 'Sport' : c === 'naked' ? 'Naked' : c === 'supermoto' ? 'Supermoto' : tr('Inne')}
                     </button>
                   ))}
                 </div>
@@ -162,7 +163,7 @@ export default function TrackPage() {
 
             {/* Tyre type */}
             <div>
-              <label className="text-xs text-gray-500 uppercase tracking-wider mb-2 block">Opony</label>
+              <label className="text-xs text-gray-500 uppercase tracking-wider mb-2 block">{tr('Opony')}</label>
               <div className="flex flex-wrap md:flex-col gap-1">
                 {(['all', 'slick', 'semiSlick', 'uhp', 'road'] as TyreType[]).map((t) => (
                   <button
@@ -174,7 +175,7 @@ export default function TrackPage() {
                         : 'text-gray-400 hover:bg-gray-800'
                     }`}
                   >
-                    {t === 'all' ? 'Wszystkie' : t === 'slick' ? 'Slick' : t === 'semiSlick' ? 'Semi-slick' : t === 'uhp' ? 'UHP' : 'Drogowe'}
+                    {t === 'all' ? tr('Wszystkie') : t === 'slick' ? 'Slick' : t === 'semiSlick' ? 'Semi-slick' : t === 'uhp' ? 'UHP' : tr('Drogowe')}
                   </button>
                 ))}
               </div>
@@ -182,7 +183,7 @@ export default function TrackPage() {
 
             {/* Displacement */}
             <div>
-              <label className="text-xs text-gray-500 uppercase tracking-wider mb-2 block">Pojemność (cc)</label>
+              <label className="text-xs text-gray-500 uppercase tracking-wider mb-2 block">{tr('Pojemność (cc)')}</label>
               <div className="flex gap-2">
                 <input
                   type="number"
@@ -205,7 +206,7 @@ export default function TrackPage() {
 
             {/* Power */}
             <div>
-              <label className="text-xs text-gray-500 uppercase tracking-wider mb-2 block">Moc (KM)</label>
+              <label className="text-xs text-gray-500 uppercase tracking-wider mb-2 block">{tr('Moc (KM)')}</label>
               <div className="flex gap-2">
                 <input
                   type="number"
@@ -235,20 +236,20 @@ export default function TrackPage() {
               Leaderboard
               {activeFilterCount > 0 && (
                 <span className="ml-2 text-sm text-gray-400 font-normal">
-                  (filtry aktywne, wyników: {records.length})
+                  {tr('(filtry aktywne, wyników:')}{' '}{records.length})
                 </span>
               )}
             </h2>
           </div>
 
-          {isLoading && <p className="text-gray-400 text-sm">Ładowanie…</p>}
+          {isLoading && <p className="text-gray-400 text-sm">{tr('Ładowanie…')}</p>}
 
-          {isError && <p className="text-red-400 text-sm">Błąd ładowania czasów.</p>}
+          {isError && <p className="text-red-400 text-sm">{tr('Błąd ładowania czasów.')}</p>}
 
           {!isLoading && !isError && records.length === 0 && (
             <p className="text-gray-500 text-sm">{activeFilterCount > 0
-                ? 'Brak rekordów pasujących do filtrów.'
-                : 'Nikt jeszcze nie wysłał czasu na tym torze.'}</p>
+                ? tr('Brak rekordów pasujących do filtrów.')
+                : tr('Nikt jeszcze nie wysłał czasu na tym torze.')}</p>
           )}
 
           {records.length > 0 && (
@@ -258,14 +259,14 @@ export default function TrackPage() {
                 <thead>
                   <tr className="border-b border-gray-800 text-gray-400 text-xs uppercase tracking-wider">
                     <th className="text-left px-4 py-3 w-10">#</th>
-                    <th className="text-left px-4 py-3">Kierowca</th>
-                    <th className="text-left px-4 py-3">Pojazd</th>
-                    <th className="text-left px-4 py-3">Opony</th>
-                    <th className="text-right px-4 py-3">Poj.</th>
-                    <th className="text-right px-4 py-3">Moc</th>
-                    <th className="text-right px-4 py-3">Max km/h</th>
-                    <th className="text-right px-4 py-3">Data</th>
-                    <th className="text-right px-4 py-3">Czas</th>
+                    <th className="text-left px-4 py-3">{tr('Kierowca')}</th>
+                    <th className="text-left px-4 py-3">{tr('Pojazd')}</th>
+                    <th className="text-left px-4 py-3">{tr('Opony')}</th>
+                    <th className="text-right px-4 py-3">{tr('Poj.')}</th>
+                    <th className="text-right px-4 py-3">{tr('Moc')}</th>
+                    <th className="text-right px-4 py-3">{tr('Max km/h')}</th>
+                    <th className="text-right px-4 py-3">{tr('Data')}</th>
+                    <th className="text-right px-4 py-3">{tr('Czas')}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -302,10 +303,10 @@ export default function TrackPage() {
                         {rec.maxSpeedKmh?.toFixed(0) ?? '—'}
                       </td>
                       <td className="px-4 py-3 text-right text-gray-500 text-xs whitespace-nowrap">
-                        {rec.recordedAt ? new Date(rec.recordedAt).toLocaleDateString('pl-PL') : '—'}
+                        {rec.recordedAt ? new Date(rec.recordedAt).toLocaleDateString(locale()) : '—'}
                       </td>
                       <td className="px-4 py-3 text-right font-mono font-semibold text-red-400">
-                        <Link to={`/laps/${rec.id}`} title="Mapa i wykres"
+                        <Link to={`/laps/${rec.id}`} title={tr('Mapa i wykres')}
                           className="hover:text-red-300 underline underline-offset-4">
                           {formatLapTime(rec.lapDurationMs)}
                         </Link>

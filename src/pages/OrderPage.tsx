@@ -8,8 +8,10 @@ import { useCart } from '../store/cartStore'
 import type { Order } from '../types'
 import { errorMessage } from '../utils/errors'
 import { formatPrice } from '../utils/money'
+import { countryName } from '../utils/countries'
 import { STATUS_LABEL } from '../utils/orderStatus'
 import { formatDate } from '../utils/time'
+import { locale, tr } from '../i18n'
 
 /** /order/:number#<token> — tu wraca klient ze Stripe i tu prowadzi link z maila */
 export default function OrderPage() {
@@ -27,50 +29,50 @@ export default function OrderPage() {
     if (number && status === 'PAID') paid(number)
   }, [number, status, paid])
 
-  if (isLoading) return <ShopLayout title="Zamówienie"><p className="text-gray-400">Sprawdzam płatność…</p></ShopLayout>
+  if (isLoading) return <ShopLayout title={tr('Zamówienie')}><p className="text-gray-400">{tr('Sprawdzam płatność…')}</p></ShopLayout>
   if (!order) {
     return (
-      <ShopLayout title="Zamówienie">
-        <p className="text-red-400">{errorMessage(error, 'Nie znaleziono zamówienia.')} Otwórz link prosto z maila.</p>
+      <ShopLayout title={tr('Zamówienie')}>
+        <p className="text-red-400">{errorMessage(error, tr('Nie znaleziono zamówienia.'))}{' '}{tr('Otwórz link prosto z maila.')}</p>
       </ShopLayout>
     )
   }
   return (
-    <ShopLayout title={`Zamówienie ${order.number}`}>
+    <ShopLayout title={tr('Zamówienie {number}', { number: order.number })}>
       <div className="max-w-2xl space-y-6">
         <div>
           <h1 className="text-2xl font-bold">
-            {order.status === 'PAID' ? 'Dziękujemy za zamówienie!' : `Zamówienie ${order.number}`}
+            {order.status === 'PAID' ? tr('Dziękujemy za zamówienie!') : tr('Zamówienie {number}', { number: order.number })}
           </h1>
-          <p className="text-gray-300 mt-2">{order.number} · {formatDate(order.createdAt)} · {STATUS_LABEL[order.status]}</p>
+          <p className="text-gray-300 mt-2">{order.number} · {formatDate(order.createdAt)} · {tr(STATUS_LABEL[order.status])}</p>
         </div>
-        {order.test && <p className="text-sm text-yellow-400">⚠ Zamówienie testowe.</p>}
+        {order.test && <p className="text-sm text-yellow-400">{tr('⚠ Zamówienie testowe.')}</p>}
         {order.status === 'PENDING' && order.paymentUrl && (
           <div className={`${cardClass} space-y-3`}>
-            <p className="text-sm text-gray-300">Czekamy na płatność. Towar rezerwujemy przez około pół godziny.</p>
-            <a href={order.paymentUrl} className={`${primaryButton} inline-block`}>Zapłać {formatPrice(order.total)}</a>
+            <p className="text-sm text-gray-300">{tr('Czekamy na płatność. Towar rezerwujemy przez około pół godziny.')}</p>
+            <a href={order.paymentUrl} className={`${primaryButton} inline-block`}>{tr('Zapłać')}{' '}{formatPrice(order.total, order.currency)}</a>
           </div>
         )}
         {order.status === 'EXPIRED' && (
-          <p className="text-gray-300">Płatność nie doszła do skutku. <Link to="/cart" className="underline">Wróć do koszyka</Link></p>
+          <p className="text-gray-300">{tr('Płatność nie doszła do skutku.')}{' '}<Link to="/cart" className="underline">{tr('Wróć do koszyka')}</Link></p>
         )}
         {order.status === 'PAID' && order.dispatchDays && (
-          <p className="text-gray-300">Wyślemy je w ciągu {order.dispatchDays} dni roboczych.</p>
+          <p className="text-gray-300">{tr('Wyślemy je w ciągu {days} dni roboczych.', { days: order.dispatchDays })}</p>
         )}
-        {order.trackingNumber && <p className="text-gray-300">Numer przesyłki: <strong>{order.trackingNumber}</strong></p>}
+        {order.trackingNumber && <p className="text-gray-300">{tr('Numer przesyłki:')}{' '}<strong>{order.trackingNumber}</strong></p>}
 
         <section className={`${cardClass} text-sm space-y-3`}>
           {order.items.map((i) => (
             <p key={i.productId} className="flex justify-between gap-4">
-              <span>{i.quantity} × {i.name}</span><span>{formatPrice(i.price * i.quantity)}</span>
+              <span>{i.quantity} × {i.name}</span><span>{formatPrice(i.price * i.quantity, order.currency)}</span>
             </p>
           ))}
           <p className="flex justify-between gap-4 text-gray-300">
-            <span>{order.shipping === 'locker' ? `Paczkomat ${order.locker}` : `Kurier: ${order.street}, ${order.postcode} ${order.city}`}</span>
-            <span>{formatPrice(order.shippingPrice)}</span>
+            <span>{order.shipping === 'locker' ? `${tr('Paczkomat')} ${order.locker}` : `${tr('Kurier')}: ${order.street}, ${order.postcode} ${order.city}${order.country ? `, ${countryName(order.country)}` : ''}`}</span>
+            <span>{formatPrice(order.shippingPrice, order.currency)}</span>
           </p>
           <p className="flex justify-between gap-4 font-bold border-t border-gray-800 pt-3">
-            <span>Razem</span><span>{formatPrice(order.total)}</span>
+            <span>{tr('Razem')}</span><span>{formatPrice(order.total, order.currency)}</span>
           </p>
         </section>
         <Withdrawal order={order} token={token} />
@@ -91,33 +93,36 @@ function Withdrawal({ order, token }: { order: Order; token: string }) {
   if (order.withdrawalAt) {
     return (
       <p className="text-sm text-gray-300">
-        Oświadczenie o odstąpieniu od umowy przyjęte {new Date(order.withdrawalAt).toLocaleString('pl-PL')}. Dalsze
-        kroki wysłaliśmy na {order.email}.
+        {tr('Oświadczenie o odstąpieniu od umowy przyjęte {date}. Dalsze kroki wysłaliśmy na {email}.', {
+          date: new Date(order.withdrawalAt).toLocaleString(locale()), email: order.email,
+        })}
       </p>
     )
   }
   if (order.status !== 'PAID' && order.status !== 'SHIPPED') return null
   return (
     <section className="space-y-3 text-sm">
-      <h2 className={sectionTitle}>Zwrot</h2>
+      <h2 className={sectionTitle}>{tr('Zwrot')}</h2>
       {!asking ? (
         <button type="button" onClick={() => setAsking(true)} className="underline text-gray-300 hover:text-white cursor-pointer">
-          Odstąp od umowy tutaj
+          {tr('Odstąp od umowy tutaj')}
         </button>
       ) : (
         <div className={`${cardClass} space-y-4`}>
           <p>
-            {order.name} odstępuje od umowy sprzedaży z zamówienia {order.number}. Potwierdzenie wyślemy na {order.email}.
+            {tr('{name} odstępuje od umowy sprzedaży z zamówienia {number}. Potwierdzenie wyślemy na {email}.', {
+              name: order.name, number: order.number, email: order.email,
+            })}
           </p>
           <div className="flex flex-wrap items-center gap-4">
             <button type="button" disabled={withdraw.isPending} onClick={() => withdraw.mutate()} className={primaryButton}>
-              Potwierdź odstąpienie od umowy
+              {tr('Potwierdź odstąpienie od umowy')}
             </button>
-            <button type="button" onClick={() => setAsking(false)} className="text-gray-400 hover:text-white cursor-pointer">Anuluj</button>
+            <button type="button" onClick={() => setAsking(false)} className="text-gray-400 hover:text-white cursor-pointer">{tr('Anuluj')}</button>
           </div>
         </div>
       )}
-      {withdraw.isError && <p className="text-red-400">{errorMessage(withdraw.error, 'Nie udało się wysłać oświadczenia.')}</p>}
+      {withdraw.isError && <p className="text-red-400">{errorMessage(withdraw.error, tr('Nie udało się wysłać oświadczenia.'))}</p>}
     </section>
   )
 }
