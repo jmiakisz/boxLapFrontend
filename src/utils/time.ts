@@ -6,3 +6,13 @@ export function formatLapTime(ms: number): string {
   const millis = total % 1000
   return `${minutes}:${String(seconds).padStart(2, '0')}.${String(millis).padStart(3, '0')}`
 }
+
+/** ISO → wartość pola datetime-local w czasie lokalnym. */
+export function toLocalInput(iso: string): string {
+  const d = new Date(iso)
+  return new Date(d.getTime() - d.getTimezoneOffset() * 60_000).toISOString().slice(0, 16)
+}
+
+export function formatDate(iso: string | null): string {
+  return iso ? new Date(iso).toLocaleDateString('pl-PL') : '—'
+}

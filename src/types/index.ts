@@ -6,6 +6,24 @@ export interface AuthResponse {
   email: string
 }
 
+export interface Me {
+  nickname: string
+  email: string
+  createdAt: string | null
+  emailVerified: boolean
+  inviteMails: boolean
+  admin: boolean
+}
+
+/** Dane administratora serwisu; pola puste, dopóki nie zostaną wypełnione w panelu. */
+export interface CompanyInfo {
+  name: string | null
+  address: string | null
+  nip: string | null
+  email: string | null
+  phone: string | null
+}
+
 // ── Track ────────────────────────────────────────────────────────────────────
 
 export interface GeoPoint {
@@ -55,6 +73,32 @@ export interface LapRecord {
   lapDurationMs: number
   maxSpeedKmh: number
   recordedAt: string
+  hasTrace?: boolean | null // null = nie wiadomo (starsze czasy)
+}
+
+export interface TrackPoint {
+  lat: number
+  lon: number
+  speedKmh: number
+  accelLongG: number
+  accelLatG: number
+  millis: number
+}
+
+export interface LapWithTrace extends LapRecord {
+  smoothedPoints: TrackPoint[] | null
+}
+
+/** eventId ustawione = czas z eventu, trackId = z rankingu toru */
+export interface AdminLap {
+  id: string
+  trackId: string | null
+  eventId: string | null
+  driverNickname: string
+  lapDurationMs: number
+  maxSpeedKmh: number
+  recordedAt: string | null
+  flag: string | null
 }
 
 // ── Event ────────────────────────────────────────────────────────────────────
@@ -93,12 +137,4 @@ export interface EventLap {
   maxSpeedKmh: number
   vehicle: VehicleInfo | null
   recordedAt: string
-}
-
-// ── Driver ───────────────────────────────────────────────────────────────────
-
-export interface DriverProfile {
-  id: string
-  nickname: string
-  createdAt: string
 }

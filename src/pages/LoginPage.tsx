@@ -159,6 +159,12 @@ export default function LoginPage() {
           </form>
         </div>
 
+        {mode === 'register' && (
+          <p className="text-center mt-4 text-xs text-gray-400">
+            Jak przetwarzamy dane: <Link to="/privacy" className="underline">polityka prywatności</Link>
+          </p>
+        )}
+
         <p className="text-center mt-6">
           <Link to="/tracks" className="text-sm text-gray-500 hover:text-white transition-colors">
             Zobacz rekordy bez logowania

@@ -1,12 +1,17 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
-import { useParams, Link, Navigate } from 'react-router-dom'
+import { useParams, Link } from 'react-router-dom'
 import { useState } from 'react'
-import { acceptEvent, addEventClass, declineEvent, getEvent, getLeaderboard, inviteToEvent } from '../api/events'
+import {
+  acceptEvent, addEventClass, declineEvent, deleteEventLap, getEvent, getLeaderboard, inviteToEvent, removeParticipant,
+} from '../api/events'
 import { checkNick } from '../api/auth'
 import { getTrack } from '../api/tracks'
 import { useAuthStore } from '../store/authStore'
 import { errorMessage } from '../utils/errors'
 import { formatLapTime } from '../utils/time'
+import ConfirmButton from '../components/ConfirmButton'
+import EventSettings from '../components/EventSettings'
+import { useMe } from '../hooks/useMe'
 import VehicleClassFields from '../components/VehicleClassFields'
 import type { Event, VehicleClass } from '../types'
 
@@ -34,7 +39,7 @@ export default function EventDetailPage() {
   const nick = useAuthStore((s) => s.nickname)!
   const qc = useQueryClient()
 
-  const { data: event, isLoading, isError } = useQuery({
+  const { data: event, isLoading, error } = useQuery({
     queryKey: ['event', id],
     queryFn: () => getEvent(id!),
     enabled: !!id,
@@ -54,6 +59,21 @@ export default function EventDetailPage() {
       qc.invalidateQueries({ queryKey: ['events'] })
     },
   })
+
+  const me = useMe()
+  const [editing, setEditing] = useState(false)
+  const removeNick = useMutation({
+    mutationFn: (n: string) => removeParticipant(id!, n),
+    onSuccess: (updated) => {
+      qc.setQueryData(['event', id], updated)
+      qc.invalidateQueries({ queryKey: ['event-leaderboard', id] })
+    },
+  })
+  const removeLap = useMutation({
+    mutationFn: (lapId: string) => deleteEventLap(id!, lapId),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ['event-leaderboard', id] }),
+  })
+  const manageError = removeNick.error ?? removeLap.error
 
   const [selectedClassId, setSelectedClassId] = useState<string | null>(null)
   const [inviteNick, setInviteNick] = useState('')
@@ -120,20 +140,21 @@ export default function EventDetailPage() {
   })
 
   if (isLoading) return <LoadingScreen />
-  if (isError || !event) return <p className="text-red-400 p-6">Nie znaleziono eventu.</p>
-
-  const hasAccess =
-    event.organizerNick === nick ||
-    event.acceptedNicks.includes(nick) ||
-    event.invitedNicks.includes(nick) ||
-    event.declinedNicks.includes(nick)
-
-  if (!hasAccess) return <Navigate to="/events" replace />
+  if (!event) {
+    return (
+      <div className="min-h-screen bg-gray-950 text-white p-6 space-y-3">
+        <p className="text-red-400">{errorMessage(error, 'Nie znaleziono eventu.')}</p>
+        <Link to="/events" className="text-sm text-gray-400 hover:text-white">← Eventy</Link>
+      </div>
+    )
+  }
 
   const now = new Date()
   const isActive = isLive(event)
   const isPast = now >= new Date(event.endAt)
-  const isOrganizer = event.organizerNick === nick
+  const isOrganizer = event.organizerNick === nick || !!me?.admin // administrator może to samo
+  const isMember = event.organizerNick === nick ||
+    [event.invitedNicks, event.acceptedNicks, event.declinedNicks].some((list) => list.includes(nick))
   const isAccepted = event.acceptedNicks.includes(nick)
   const isDeclined = event.declinedNicks.includes(nick)
 
@@ -156,9 +177,20 @@ export default function EventDetailPage() {
             </span>
           )}
         </div>
+        {isOrganizer && !editing && (
+          <button type="button" onClick={() => setEditing(true)}
+            className="ml-auto text-sm text-gray-300 hover:text-white cursor-pointer">
+            Edytuj
+          </button>
+        )}
       </header>
 
       <main className="max-w-4xl mx-auto px-6 py-8">
+        {isOrganizer && editing && <EventSettings event={event} onClose={() => setEditing(false)} />}
+        {manageError && (
+          <p className="mb-4 text-sm text-red-400">{errorMessage(manageError, 'Nie udało się zapisać zmiany.')}</p>
+        )}
+
         {/* Event meta */}
         <div className="mb-8 flex flex-wrap gap-6 text-sm text-gray-400">
           <div>
@@ -187,7 +219,7 @@ export default function EventDetailPage() {
           </div>
         </div>
 
-        {!isPast && (
+        {!isPast && isMember && (
           <div className="mb-8 flex flex-wrap items-center gap-3">
             <span className="text-sm text-gray-400">
               {isAccepted ? 'Bierzesz udział.' : isDeclined ? 'Nie bierzesz udziału.' : 'Jedziesz?'}
@@ -233,6 +265,12 @@ export default function EventDetailPage() {
                       {nicks.map((n) => (
                         <span key={n} className={`text-sm ${color} bg-gray-800 px-2.5 py-1 rounded-lg`}>
                           {n}
+                          {isOrganizer && (
+                            <span className="ml-2">
+                              <ConfirmButton label="usuń" question="Usunąć osobę i jej czasy?"
+                                disabled={removeNick.isPending} onConfirm={() => removeNick.mutate(n)} />
+                            </span>
+                          )}
                         </span>
                       ))}
                     </div>
@@ -354,6 +392,7 @@ export default function EventDetailPage() {
                       <th className="text-left px-4 py-3">Pojazd</th>
                       <th className="text-right px-4 py-3">Max km/h</th>
                       <th className="text-right px-4 py-3">Czas</th>
+                      <th className="px-4 py-3" aria-label="Akcje" />
                     </tr>
                   </thead>
                   <tbody>
@@ -385,6 +424,12 @@ export default function EventDetailPage() {
                         </td>
                         <td className="px-4 py-3 text-right font-mono font-semibold text-red-400">
                           {formatLapTime(lap.lapDurationMs)}
+                        </td>
+                        <td className="px-4 py-3 text-right">
+                          {(isOrganizer || lap.driverNickname === nick) && (
+                            <ConfirmButton label="Usuń" question="Usunąć ten czas?"
+                              disabled={removeLap.isPending} onConfirm={() => removeLap.mutate(lap.id)} />
+                          )}
                         </td>
                       </tr>
                     ))}

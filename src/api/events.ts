@@ -13,8 +13,18 @@ interface CreateEventPayload {
 export const createEvent = (payload: CreateEventPayload) =>
   client.post<Event>('/events', payload).then((r) => r.data)
 
-export const getEvents = (nick: string) =>
-  client.get<Event[]>('/events', { params: { nick } }).then((r) => r.data)
+export const getEvents = () =>
+  client.get<Event[]>('/events').then((r) => r.data)
+
+export const updateEvent = (id: string, details: Pick<Event, 'name' | 'trackId' | 'startAt' | 'endAt'>) =>
+  client.put<Event>(`/events/${id}`, details).then((r) => r.data)
+
+export const deleteEvent = (id: string) => client.delete(`/events/${id}`)
+
+export const removeParticipant = (id: string, nick: string) =>
+  client.delete<Event>(`/events/${id}/participants/${encodeURIComponent(nick)}`).then((r) => r.data)
+
+export const deleteEventLap = (id: string, lapId: string) => client.delete(`/events/${id}/laps/${lapId}`)
 
 export const getEvent = (id: string) =>
   client.get<Event>(`/events/${id}`).then((r) => r.data)

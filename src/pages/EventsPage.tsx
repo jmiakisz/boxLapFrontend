@@ -11,7 +11,7 @@ export default function EventsPage() {
 
   const { data: events = [], isLoading, isError } = useQuery({
     queryKey: ['events', nick],
-    queryFn: () => getEvents(nick),
+    queryFn: getEvents,
   })
 
   const accept = useMutation({

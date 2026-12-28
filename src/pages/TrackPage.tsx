@@ -305,7 +305,10 @@ export default function TrackPage() {
                         {rec.recordedAt ? new Date(rec.recordedAt).toLocaleDateString('pl-PL') : '—'}
                       </td>
                       <td className="px-4 py-3 text-right font-mono font-semibold text-red-400">
-                        {formatLapTime(rec.lapDurationMs)}
+                        <Link to={`/laps/${rec.id}`} title="Mapa i wykres"
+                          className="hover:text-red-300 underline underline-offset-4">
+                          {formatLapTime(rec.lapDurationMs)}
+                        </Link>
                       </td>
                     </tr>
                   ))}

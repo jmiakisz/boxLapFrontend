@@ -1,12 +1,17 @@
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import LoginPage from './pages/LoginPage'
-import { ForgotPasswordPage, ResetPasswordPage } from './pages/PasswordResetPage'
+import AccountPage from './pages/AccountPage'
+import AdminPage from './pages/AdminPage'
+import LapPage from './pages/LapPage'
+import { ContactPage, PrivacyPage } from './pages/InfoPages'
+import { ForgotPasswordPage, ResetPasswordPage, VerifyEmailPage } from './pages/PasswordResetPage'
 import TracksPage from './pages/TracksPage'
 import TrackPage from './pages/TrackPage'
 import EventsPage from './pages/EventsPage'
 import EventDetailPage from './pages/EventDetailPage'
 import EventCreatePage from './pages/EventCreatePage'
+import Footer from './components/Footer'
 import ProtectedRoute from './components/ProtectedRoute'
 import { useAuthStore } from './store/authStore'
 
@@ -28,11 +33,17 @@ export default function App() {
           <Route path="/login" element={<LoginPage />} />
           <Route path="/forgot" element={<ForgotPasswordPage />} />
           <Route path="/reset" element={<ResetPasswordPage />} />
+          <Route path="/verify" element={<VerifyEmailPage />} />
+          <Route path="/privacy" element={<PrivacyPage />} />
+          <Route path="/contact" element={<ContactPage />} />
+          <Route path="/laps/:id" element={<LapPage />} />
           <Route path="/tracks" element={<TracksPage />} />
           <Route path="/tracks/:id" element={<TrackPage />} />
 
           {/* Protected */}
           <Route element={<ProtectedRoute />}>
+            <Route path="/account" element={<AccountPage />} />
+            <Route path="/admin" element={<AdminPage />} />
             <Route path="/events" element={<EventsPage />} />
             <Route path="/events/create" element={<EventCreatePage />} />
             <Route path="/events/:id" element={<EventDetailPage />} />
@@ -40,6 +51,7 @@ export default function App() {
 
           <Route path="*" element={<Navigate to="/tracks" replace />} />
         </Routes>
+        <Footer />
       </BrowserRouter>
     </QueryClientProvider>
   )

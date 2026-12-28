@@ -1,6 +1,7 @@
 import { useState, type FormEvent, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
-import { forgotPassword, resetPassword } from '../api/auth'
+import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { forgotPassword, resetPassword, verifyEmail } from '../api/auth'
 import { useAuthStore } from '../store/authStore'
 import { errorMessage } from '../utils/errors'
 
@@ -140,6 +141,28 @@ export function ResetPasswordPage() {
           {loading ? 'Zapisywanie…' : 'Zmień hasło'}
         </button>
       </form>
+    </Card>
+  )
+}
+
+/** /verify#<token> — potwierdzenie adresu. Przycisk, bo skanery poczty same otwierają linki. */
+export function VerifyEmailPage() {
+  const token = window.location.hash.slice(1)
+  const qc = useQueryClient()
+  const verify = useMutation({
+    mutationFn: () => verifyEmail(token),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ['me'] }),
+  })
+  if (verify.isSuccess) {
+    return <Card title="Adres potwierdzony"><p>Dziękujemy. Zaproszenia na eventy będą przychodzić na ten adres.</p></Card>
+  }
+  return (
+    <Card title="Potwierdź adres email">
+      {!token && <p>Otwórz link prosto z maila.</p>}
+      {verify.isError && <ErrorBox text={errorMessage(verify.error, 'Nie udało się potwierdzić adresu.')} />}
+      <button type="button" disabled={!token || verify.isPending} onClick={() => verify.mutate()} className={buttonClass}>
+        Potwierdź
+      </button>
     </Card>
   )
 }
